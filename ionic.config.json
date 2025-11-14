@@ -1,0 +1,8 @@
+{
+  "name": "recNote",
+  "app_id": "com.kharafu23.recnote",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}
