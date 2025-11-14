@@ -1,70 +1,70 @@
 <template>
-    <ion-page>        
+    <ion-page>
         <ion-content :fullscreen="true">
             <ion-header :translucent="true">
                 <ion-toolbar>
                     <ion-card>
-                        <img id="header-img" alt="RecNote Icon" src="../../public/favicon.svg" />
+                        <img
+                            id="header-img"
+                            alt="RecNote Icon"
+                            src="../../public/favicon.svg"
+                        />
                     </ion-card>
                 </ion-toolbar>
             </ion-header>
 
             <section id="container">
                 <ion-card>
-                    <img alt="Recording Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" />
+                    <!-- <img alt="Recording Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
                     <ion-card-header>
-                      <ion-card-title>Record</ion-card-title>
+                        <Mic :size="100" />
+                        <ion-card-title>Record</ion-card-title>
                     </ion-card-header>
-                  </ion-card>
-                  
-                  <ion-card>
-                      <img alt="Library Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" />
-                      <ion-card-header>
+                </ion-card>
+
+                <ion-card>
+                    <!-- <img alt="Library Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
+                    <ion-card-header>
+                        <LayoutList :size="100" />
                         <ion-card-title>Library</ion-card-title>
-                      </ion-card-header>
-                    </ion-card>
-                    
-                    <ion-card>
-                        <img alt="Schedule Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" />
-                        <ion-card-header>
-                          <ion-card-title>Schedule</ion-card-title>
-                        </ion-card-header>
+                    </ion-card-header>
+                </ion-card>
 
-                      </ion-card>
-                      
-                      <ion-card>
-                          <img alt="Upcoming Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" />
-                          <ion-card-header>
-                            <ion-card-title>Upcoming</ion-card-title>
-                          </ion-card-header>
+                <ion-card>
+                    <!-- <img alt="Schedule Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
+                    <ion-card-header>
+                        <!-- <ListPlus  :size="100" /> -->
+                        <CalendarPlus :size="100" />
+                        <ion-card-title>Schedule</ion-card-title>
+                    </ion-card-header>
+                </ion-card>
 
-                        </ion-card>
+                <ion-card>
+                    <!-- <img alt="Upcoming Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
+                    <ion-card-header>
+                        <CalendarClock :size="100" />
+                        <ion-card-title>Upcoming</ion-card-title>
+                    </ion-card-header>
+                </ion-card>
             </section>
         </ion-content>
     </ion-page>
 </template>
 
 <script setup lang="ts">
-import {
-    IonContent,
-    IonHeader,
-    IonPage,
-    IonToolbar,
-} from "@ionic/vue";
-import {
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-} from "@ionic/vue";
+import { IonContent, IonHeader, IonPage, IonToolbar } from "@ionic/vue";
+import { IonCard, IonCardHeader, IonCardTitle } from "@ionic/vue";
+import { Mic, LayoutList, CalendarPlus, CalendarClock } from "lucide-vue-next";
 </script>
 
 <style scoped>
 #container {
     text-align: center;
-    
+
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-
+    
+    padding: min(5dvh,4dvw);
 }
 
 #container strong {
@@ -85,15 +85,14 @@ import {
     text-decoration: none;
 }
 
-ion-card{
+ion-card {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
 }
 
-#header-img{
+#header-img {
     max-height: 150px;
 }
-
 </style>
