@@ -14,7 +14,7 @@
             </ion-header>
 
             <section id="container">
-                <ion-card>
+                <ion-card @click="navigate(`record`)">
                     <!-- <img alt="Recording Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
                     <ion-card-header>
                         <Mic :size="100" />
@@ -22,7 +22,7 @@
                     </ion-card-header>
                 </ion-card>
 
-                <ion-card>
+                <ion-card @click="navigate(`library`)">
                     <!-- <img alt="Library Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
                     <ion-card-header>
                         <LayoutList :size="100" />
@@ -30,7 +30,7 @@
                     </ion-card-header>
                 </ion-card>
 
-                <ion-card>
+                <ion-card @click="navigate(`schedule`)">
                     <!-- <img alt="Schedule Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
                     <ion-card-header>
                         <!-- <ListPlus  :size="100" /> -->
@@ -39,7 +39,7 @@
                     </ion-card-header>
                 </ion-card>
 
-                <ion-card>
+                <ion-card @click="navigate(`upcoming`)">
                     <!-- <img alt="Upcoming Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
                     <ion-card-header>
                         <CalendarClock :size="100" />
@@ -55,6 +55,13 @@
 import { IonContent, IonHeader, IonPage, IonToolbar } from "@ionic/vue";
 import { IonCard, IonCardHeader, IonCardTitle } from "@ionic/vue";
 import { Mic, LayoutList, CalendarPlus, CalendarClock } from "lucide-vue-next";
+import { useRouter } from 'vue-router';
+const router = useRouter();
+
+const navigate = (rout:string) => {
+  console.log(`I was press by ${rout}`);
+  router.push('/'+`${rout}`);
+}
 </script>
 
 <style scoped>

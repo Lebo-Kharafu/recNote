@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from "@ionic/vue-router";
 import { RouteRecordRaw } from "vue-router";
 import HomePage from "../views/HomePage.vue";
+import NotFound from "../views/NotFound.vue";
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -18,8 +19,8 @@ const routes: Array<RouteRecordRaw> = [
     component: HomePage,
   },
   {
-    path: "/recordlib",
-    name: "RecordLib",
+    path: "/library",
+    name: "Library",
     component: HomePage,
   },
   {
@@ -28,10 +29,15 @@ const routes: Array<RouteRecordRaw> = [
     component: HomePage,
   },
   {
-    path: "/schedulelist",
-    name: "Schedule List",
+    path: "/upcoming",
+    name: "Upcoming",
     component: HomePage,
   },
+  {
+      path: '/:pathMatch(.*)*',
+      name: 'NotFound',
+      component: NotFound
+    }
 ];
 
 const router = createRouter({
