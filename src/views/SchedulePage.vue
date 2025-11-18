@@ -2,6 +2,7 @@
 	<ion-page>
 		<ion-header>
 			<ion-toolbar>
+                <ion-title>Schedule</ion-title>
 				<ion-buttons slot="start">
                     <!-- NOTE: Back button only shows when there is routing history. Hance two solutions -->
 					<!-- <ion-back-button :default-href="defaultBackPath"></ion-back-button> -->
@@ -13,7 +14,6 @@
 		<ion-content :fullscreen="true">
 			<section id="container">
 				<ion-card @click="navigate(`schedule`)">
-					<!-- <img alt="Schedule Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
 					<ion-card-header>
 						<!-- <ListPlus  :size="100" /> -->
 						<CalendarPlus :size="100" />
@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-	import { IonContent, IonHeader, IonPage, IonToolbar } from "@ionic/vue";
+	import { IonContent, IonHeader, IonPage, IonToolbar,IonTitle } from "@ionic/vue";
 	import {
 		IonCard,
 		IonCardHeader,
@@ -34,13 +34,14 @@
 		IonBackButton,
 		IonButtons,
 	} from "@ionic/vue";
-    import { useBackButton } from '@ionic/vue';
 	import { CalendarPlus } from "lucide-vue-next";
 	import { useRouter } from "vue-router";
-    import { ref } from 'vue';
+    // import { useBackButton } from '@ionic/vue';
+    // import { ref } from 'vue';
+    
 	const router = useRouter();
-    /*const defaultBackPath = ref('/home');
 
+    /*const defaultBackPath = ref('/home');
     useBackButton(10, () => {
         // Custom logic for hardware back button press
         console.log('Hardware back button pressed!');
@@ -80,6 +81,14 @@
 		text-decoration: none;
 	}
 
+	#header-img {
+		max-height: 150px;
+	}
+
+    ion-toolbar{
+        text-align: center;
+    }
+
 	ion-card {
 		display: flex;
 		flex-direction: column;
@@ -87,7 +96,4 @@
 		align-items: center;
 	}
 
-	#header-img {
-		max-height: 150px;
-	}
 </style>
