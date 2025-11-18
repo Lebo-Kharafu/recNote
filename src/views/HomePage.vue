@@ -59,7 +59,7 @@ import { useRouter } from 'vue-router';
 const router = useRouter();
 
 const navigate = (rout:string) => {
-  console.log(`I was press by ${rout}`);
+//   console.log(`I was press by ${rout}`);
   router.push('/'+`${rout}`);
 }
 </script>
