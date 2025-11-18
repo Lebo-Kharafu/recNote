@@ -1,81 +1,93 @@
 <template>
-    <ion-page>
-        <ion-content :fullscreen="true">
-            <ion-header :translucent="true">
-                <ion-toolbar>
-                    <ion-card>
-                        <img
-                            id="header-img"
-                            alt="RecNote Icon"
-                            src="../../public/favicon.svg"
-                        />
-                    </ion-card>
-                </ion-toolbar>
-            </ion-header>
+	<ion-page>
+		<ion-header>
+			<ion-toolbar>
+				<ion-buttons slot="start">
+                    <!-- NOTE: Back button only shows when there is routing history. Hance two solutions -->
+					<!-- <ion-back-button :default-href="defaultBackPath"></ion-back-button> -->
+					<ion-back-button defaultHref="/home"></ion-back-button>
+				</ion-buttons>
+			</ion-toolbar>
+		</ion-header>
 
-            <section id="container">
-                <ion-card @click="navigate(`schedule`)">
-                    <!-- <img alt="Schedule Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
-                    <ion-card-header>
-                        <!-- <ListPlus  :size="100" /> -->
-                        <CalendarPlus :size="100" />
-                        <ion-card-title>Schedule</ion-card-title>
-                    </ion-card-header>
-                </ion-card>
-            </section>
-        </ion-content>
-    </ion-page>
+		<ion-content :fullscreen="true">
+			<section id="container">
+				<ion-card @click="navigate(`schedule`)">
+					<!-- <img alt="Schedule Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
+					<ion-card-header>
+						<!-- <ListPlus  :size="100" /> -->
+						<CalendarPlus :size="100" />
+						<ion-card-title>Schedule</ion-card-title>
+					</ion-card-header>
+				</ion-card>
+			</section>
+		</ion-content>
+	</ion-page>
 </template>
 
 <script setup lang="ts">
-import { IonContent, IonHeader, IonPage, IonToolbar } from "@ionic/vue";
-import { IonCard, IonCardHeader, IonCardTitle } from "@ionic/vue";
-import { CalendarPlus} from "lucide-vue-next";
-import { useRouter } from 'vue-router';
-const router = useRouter();
+	import { IonContent, IonHeader, IonPage, IonToolbar } from "@ionic/vue";
+	import {
+		IonCard,
+		IonCardHeader,
+		IonCardTitle,
+		IonBackButton,
+		IonButtons,
+	} from "@ionic/vue";
+    import { useBackButton } from '@ionic/vue';
+	import { CalendarPlus } from "lucide-vue-next";
+	import { useRouter } from "vue-router";
+    import { ref } from 'vue';
+	const router = useRouter();
+    /*const defaultBackPath = ref('/home');
 
-const navigate = (rout:string) => {
-  console.log(`I was press by ${rout}`);
-  router.push('/'+`${rout}`);
-}
+    useBackButton(10, () => {
+        // Custom logic for hardware back button press
+        console.log('Hardware back button pressed!');
+    });*/
+
+	const navigate = (rout: string) => {
+		console.log(`I was press by ${rout}`);
+		router.push("/" + `${rout}`);
+	};
 </script>
 
 <style scoped>
-#container {
-    text-align: center;
+	#container {
+		text-align: center;
 
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    
-    padding: min(5dvh,4dvw);
-}
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
 
-#container strong {
-    font-size: 20px;
-    line-height: 26px;
-}
+		padding: min(5dvh, 4dvw);
+	}
 
-#container p {
-    font-size: 16px;
-    line-height: 22px;
+	#container strong {
+		font-size: 20px;
+		line-height: 26px;
+	}
 
-    color: #8c8c8c;
+	#container p {
+		font-size: 16px;
+		line-height: 22px;
 
-    margin: 0;
-}
+		color: #8c8c8c;
 
-#container a {
-    text-decoration: none;
-}
+		margin: 0;
+	}
 
-ion-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
+	#container a {
+		text-decoration: none;
+	}
 
-#header-img {
-    max-height: 150px;
-}
+	ion-card {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+	}
+
+	#header-img {
+		max-height: 150px;
+	}
 </style>
