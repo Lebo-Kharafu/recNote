@@ -11,18 +11,32 @@
 
 		<ion-content :fullscreen="true">
 			<section id="container">
-				<ion-card @click="navigate(`library`)">
-					<ion-card-header>
-						<LayoutList :size="100" />
-						<ion-card-title>Library</ion-card-title>
-					</ion-card-header>
-				</ion-card>
+				<recordCard
+					title="Event Title"
+					date="2025-01-01"
+					duration="2hrs-120min"
+					imageSrc="https://docs-demo.ionic.io/assets/madison.jpg"
+					imageAlt="A descriptive text for the image"
+				/>
+				<recordCard
+					title="Event Title"
+					date="2025-01-01"
+					duration="2hrs-120min"
+					imageSrc="https://example.com/path-to-image.jpg"
+					imageAlt="A descriptive text for the image"
+				/>
+				<recordCard
+					title="Event Title"
+					date="2025-01-01"
+					duration="2hrs-120min"
+				/>
 			</section>
 		</ion-content>
 	</ion-page>
 </template>
 
 <script setup lang="ts">
+	import recordCard from "../components/recordCard.vue";
 	import {
 		IonContent,
 		IonHeader,
@@ -49,43 +63,12 @@
 <style scoped>
 	#container {
 		text-align: center;
-
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-
-		padding: min(5dvh, 4dvw);
-	}
-
-	#container strong {
-		font-size: 20px;
-		line-height: 26px;
-	}
-
-	#container p {
-		font-size: 16px;
-		line-height: 22px;
-
-		color: #8c8c8c;
-
-		margin: 0;
-	}
-
-	#container a {
-		text-decoration: none;
+		display: flex;
+		flex-direction: column;
+		padding: min(1dvh, 1dvw);
 	}
 
 	ion-toolbar {
 		text-align: center;
-	}
-
-	#header-img {
-		max-height: 150px;
-	}
-
-	ion-card {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		align-items: center;
 	}
 </style>
