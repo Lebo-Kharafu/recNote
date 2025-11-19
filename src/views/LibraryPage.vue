@@ -7,7 +7,8 @@
 				</ion-buttons>
 				<ion-title>Library</ion-title>
 				<ion-buttons slot="end">
-					<!-- <ion-button >Search</ion-button> -->
+					<!-- <ion-button ><TextSearch /></ion-button> -->
+					<!-- <ion-searchbar search-icon="../../public/icons/text-search.svg" :animated="true" show-clear-button="never"></ion-searchbar> -->
 					<ion-searchbar :animated="true" show-clear-button="never"></ion-searchbar>
 				</ion-buttons>
 				
@@ -58,7 +59,7 @@
 		IonSearchbar ,
 		IonButtons,
 	} from "@ionic/vue";
-	import { LayoutList } from "lucide-vue-next";
+	import { TextSearch,FileSearchCorner  } from "lucide-vue-next";
 	import { useRouter } from "vue-router";
 	const router = useRouter();
 
