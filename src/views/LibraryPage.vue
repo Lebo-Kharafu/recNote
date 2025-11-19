@@ -6,6 +6,11 @@
 					<ion-back-button defaultHref="/home"></ion-back-button>
 				</ion-buttons>
 				<ion-title>Library</ion-title>
+				<ion-buttons slot="end">
+					<!-- <ion-button >Search</ion-button> -->
+					<ion-searchbar :animated="true" show-clear-button="never"></ion-searchbar>
+				</ion-buttons>
+				
 			</ion-toolbar>
 		</ion-header>
 
@@ -49,6 +54,8 @@
 		IonCardHeader,
 		IonCardTitle,
 		IonBackButton,
+		IonButton,
+		IonSearchbar ,
 		IonButtons,
 	} from "@ionic/vue";
 	import { LayoutList } from "lucide-vue-next";
