@@ -11,12 +11,21 @@
 
 		<ion-content :fullscreen="true">
 			<section id="container">
-				<ion-card @click="navigate(`upcoming`)">
-					<ion-card-header>
-						<CalendarClock :size="100" />
-						<ion-card-title>Upcoming</ion-card-title>
-					</ion-card-header>
-				</ion-card>
+				<scheduleCard
+					title="Event Title"
+					date="2025-01-01"
+					duration="2hrs-120min"
+				/>
+				<scheduleCard
+					title="Event Title"
+					date="2025-01-01"
+					duration="2hrs-120min"
+				/>
+				<scheduleCard
+					title="Event Title"
+					date="2025-01-01"
+					duration="2hrs-120min"
+				/>
 			</section>
 		</ion-content>
 	</ion-page>
@@ -37,7 +46,7 @@
 		IonBackButton,
 		IonButtons,
 	} from "@ionic/vue";
-	import { CalendarClock } from "lucide-vue-next";
+	import scheduleCard from "../components/scheduleCard.vue";
 	import { useRouter } from "vue-router";
 	const router = useRouter();
 
@@ -49,40 +58,9 @@
 <style scoped>
 	#container {
 		text-align: center;
-
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-
-		padding: min(5dvh, 4dvw);
-	}
-
-	#container strong {
-		font-size: 20px;
-		line-height: 26px;
-	}
-
-	#container p {
-		font-size: 16px;
-		line-height: 22px;
-
-		color: #8c8c8c;
-
-		margin: 0;
-	}
-
-	#container a {
-		text-decoration: none;
-	}
-
-	ion-card {
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
-		align-items: center;
-	}
-
-	#header-img {
-		max-height: 150px;
+		padding: min(1dvh, 1dvw);
 	}
 
 	ion-toolbar {
