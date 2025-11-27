@@ -11,12 +11,37 @@
 
 		<ion-content :fullscreen="true">
 			<section id="container">
-				<ion-card @click="navigate(`record`)">
-					<ion-card-header>
-						<Mic :size="100" />
-						<ion-card-title>Record</ion-card-title>
-					</ion-card-header>
-				</ion-card>
+				<h1>Live Text</h1>
+				<div id="live-text" style="background-color: brown;">
+					<p>
+						{{ liveText }}
+					</p>
+				</div>
+				<div id="controls" style="background-color: blue;">
+					<h6>{{currentDate }}</h6>
+					<div style="background-color: aqua;">
+
+					</div>
+
+					<div class="control-btn-group">
+
+						<ion-button>
+							<Mic :size="30" />
+							<h3>pause</h3>
+						</ion-button>
+
+						<ion-button fill="outline">
+							<Mic :size="50" />
+						</ion-button>
+
+						<ion-button>
+							<Mic :size="30" />
+							<h3>pause</h3>
+						</ion-button>
+
+					</div>
+
+				</div>
 			</section>
 		</ion-content>
 	</ion-page>
@@ -37,56 +62,66 @@
 		IonBackButton,
 		IonButtons,
 	} from "@ionic/vue";
+
 	import { Mic } from "lucide-vue-next";
+	import { ref } from "vue";
 	import { useRouter } from "vue-router";
 	const router = useRouter();
 
+	let liveText = ref(`Lorem ipsum dolor, sit amet consectetur adipisicing elit. Odit repellat at, reprehenderit, soluta, mollitia aperiam alias facilis voluptates laborum placeat omnis hic. Facere quibusdam dolores, voluptate quas ipsa ut aperiam?`);
+	let currentDate = ref(new Date());
 	const navigate = (rout: string) => {
 		router.push("/" + `${rout}`);
 	};
 </script>
 
 <style scoped>
-	#container {
-		text-align: center;
-
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-
-		padding: min(5dvh, 4dvw);
-	}
-
-	#container strong {
-		font-size: 20px;
-		line-height: 26px;
-	}
-
-	#container p {
-		font-size: 16px;
-		line-height: 22px;
-
-		color: #8c8c8c;
-
-		margin: 0;
-	}
-
-	#container a {
-		text-decoration: none;
-	}
-
-	ion-card {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		align-items: center;
-	}
-    
-    #header-img {
-        max-height: 150px;
-    }
 
 	ion-toolbar {
 		text-align: center;
 	}
+
+	#container p {
+		text-wrap: balance;
+		font-size: min(150%, 1.2rem);
+	}
+
+	h1{
+		margin: 0;
+		padding: 0;
+	}
+
+	h3 {
+		margin: 0;
+		padding: 0;
+		font-size: min(70%, 1rem);
+	}
+	
+	#container {
+		text-align: center;
+		
+		display: grid;
+		grid-template-rows: auto 1.5fr 1fr;
+		
+		height: 100%;
+	}
+	
+	
+	#container #live-text,
+	#container #controls {
+		padding: min(3dvh,2dvw);
+	}
+
+	#container #controls {
+		display: grid;
+		grid-template-rows: auto 1fr 1fr;
+		row-gap: min(5px,1dvh);
+	}
+
+	.control-btn-group{
+		display: flex;
+		flex-direction: row;
+		justify-content: space-evenly;
+	} 
 
 </style>
