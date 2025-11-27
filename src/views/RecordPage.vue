@@ -12,12 +12,14 @@
 		<ion-content :fullscreen="true">
 			<section id="container">
 				<h1>Live Text</h1>
-				<div id="live-text" style="background-color: brown;">
+				<div id="live-text">
+				<!-- <div id="live-text" style="background-color: brown;"> -->
 					<p>
 						{{ liveText }}
 					</p>
 				</div>
-				<div id="controls" style="background-color: blue;">
+				<div id="controls">
+				<!-- <div id="controls" style="background-color: blue;"> -->
 					<h6>{{currentDate }}</h6>
 					<div style="background-color: aqua;">
 
@@ -25,19 +27,24 @@
 
 					<div class="control-btn-group">
 
-						<ion-button>
-							<Mic :size="30" />
-							<h3>pause</h3>
-						</ion-button>
+						<v-btn stacked variant="plain">
+                            <Pause :size="20" />
+                            <h3>pause</h3>
+                        </v-btn>
 
-						<ion-button fill="outline">
+
+						<v-btn stacked rounded variant="plain">
+                            <Mic :size="50" />
+                        </v-btn>
+
+						<!-- <ion-button fill="outline">
 							<Mic :size="50" />
-						</ion-button>
+						</ion-button> -->
 
-						<ion-button>
-							<Mic :size="30" />
-							<h3>pause</h3>
-						</ion-button>
+						<v-btn stacked variant="plain">
+                            <Square :size="20" />
+                            <h3>stop</h3>
+                        </v-btn>
 
 					</div>
 
@@ -48,6 +55,7 @@
 </template>
 
 <script setup lang="ts">
+
 	import {
 		IonContent,
 		IonHeader,
@@ -63,10 +71,11 @@
 		IonButtons,
 	} from "@ionic/vue";
 
-	import { Mic } from "lucide-vue-next";
+	import { Mic,Play ,Pause ,Square  } from "lucide-vue-next";
 	import { ref } from "vue";
 	import { useRouter } from "vue-router";
 	const router = useRouter();
+	import { VBtn } from 'vuetify/components/VBtn';
 
 	let liveText = ref(`Lorem ipsum dolor, sit amet consectetur adipisicing elit. Odit repellat at, reprehenderit, soluta, mollitia aperiam alias facilis voluptates laborum placeat omnis hic. Facere quibusdam dolores, voluptate quas ipsa ut aperiam?`);
 	let currentDate = ref(new Date());
@@ -101,7 +110,7 @@
 		text-align: center;
 		
 		display: grid;
-		grid-template-rows: auto 1.5fr 1fr;
+		grid-template-rows: auto 1fr 1fr;
 		
 		height: 100%;
 	}

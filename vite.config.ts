@@ -1,15 +1,17 @@
-/// <reference types="vitest" />
+/// <reference types="vitest/config" />
 
-import legacy from '@vitejs/plugin-legacy'
-import vue from '@vitejs/plugin-vue'
+import legacy from '@vitejs/plugin-legacy';
+import vuetify from 'vite-plugin-vuetify';
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
 import path from 'path'
-import { defineConfig } from 'vite'
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
-    legacy()
+    legacy(),
+    vuetify(),
   ],
   resolve: {
     alias: {
