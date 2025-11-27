@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from "@ionic/vue-router";
 import { RouteRecordRaw } from "vue-router";
 import HomePage from "../views/HomePage.vue";
 import RecordPage from "../views/RecordPage.vue";
+import RecordPlayer from "../views/RecordPlayer.vue";
+
 import LibraryPage from "../views/LibraryPage.vue";
 import SchedulePage from "../views/SchedulePage.vue";
 import UpcomingPage from "../views/UpcomingPage.vue";
@@ -21,6 +23,11 @@ const routes: Array<RouteRecordRaw> = [
     path: "/record",
     name: "Record",
     component: RecordPage,
+  },
+  {
+    path: "/player",
+    name: "RecordPlayer",
+    component: RecordPlayer,
   },
   {
     path: "/library",
