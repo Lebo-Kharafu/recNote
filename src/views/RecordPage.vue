@@ -11,17 +11,17 @@
 
 		<ion-content :fullscreen="true">
 			<section id="container">
-				<h1>Live Text</h1>
+				<div>
+					<h1>Live Text</h1>
+				</div>
 				<div id="live-text">
-				<!-- <div id="live-text" style="background-color: brown;"> -->
 					<p>
 						{{ liveText }}
 					</p>
 				</div>
 				<div id="controls">
-				<!-- <div id="controls" style="background-color: blue;"> -->
 					<h6>{{currentDate }}</h6>
-					<div style="background-color: aqua;">
+					<div style="background-color: black;">
 
 					</div>
 
@@ -113,12 +113,14 @@
 		grid-template-rows: auto 1fr 1fr;
 		
 		height: 100%;
+		width: auto;
 	}
 	
 	
 	#container #live-text,
 	#container #controls {
 		padding: min(3dvh,2dvw);
+		max-width: 100dvw;
 	}
 
 	#container #controls {
@@ -132,5 +134,47 @@
 		flex-direction: row;
 		justify-content: space-evenly;
 	} 
+
+	@media screen and (max-width: 325px) {
+		#container {
+			text-align: center;
+			
+			display: grid;
+			grid-template-rows: auto 1fr 1fr;
+			
+			height: 100%;
+			max-width: 100dvw;
+
+			overflow: hidden;
+		}
+
+		#container p {
+			font-size: min(100%, 1rem);
+		}
+
+		#container h6 {
+			text-wrap: balance;
+			font-size: min(65%, 1rem);
+		}
+
+		#container #live-text,
+		#container #controls {
+			padding: 1px;
+			max-width: 100dvw;
+
+		}
+
+		#container #controls {
+			display: grid;
+			grid-template-rows: auto 1fr 1fr;
+			width: 100dvw;
+			row-gap: 1px;
+		}
+
+		.v-btn--stacked{
+			min-width: auto !important;
+		}
+
+	}
 
 </style>
