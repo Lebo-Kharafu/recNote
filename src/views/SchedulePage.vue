@@ -15,6 +15,41 @@
 				<!-- <div id="form-section"> -->
 				<div id="form-section" style="background-color: blue;">
 
+					
+						<v-form>
+							<section id="section-one">
+								<!-- TODO: ADD TEXT INPUT FOR TITLE-->
+								<!-- TODO: ADD Radio-group or dropdown for suffix-->
+								
+							</section>
+
+							<section id="section-two">
+								<!--TODO: Add date picker for date-->
+								<!--TODO: Add radio for duration vs time-->
+								<!--TODO: add input for above option-->
+
+
+							</section>
+							
+							
+							<section id="section-three">
+								
+								<!--TODO: add checkbox for rep -->
+								<!--TODO: rep count range with max of 1-to-4 -->
+								<!--TODO: add multi check for daily-->
+								<!--TODO: add radio or select for week rep-->
+								<!--TODO: add select for option-->
+								
+							</section>
+							
+							<section id="section-four">
+								<!--TODO: add  preview and confrim and save-->
+
+							</section>
+
+							
+						</v-form>
+
 				</div>
 				<!-- <div id="controls"> -->
 				<div id="controls" style="background-color: red;">
@@ -40,7 +75,7 @@
 		IonBackButton,
 		IonButtons,
 	} from "@ionic/vue";
-	import { VBtn } from 'vuetify/components/VBtn';
+	import { VBtn,VForm,VRadioGroup,VRadio } from 'vuetify/components';
 	import { StepBack,ChevronLeft ,StepForward,ChevronRight  } from "lucide-vue-next";
     import { useBackButton } from '@ionic/vue';
     import { ref } from 'vue';
@@ -49,6 +84,7 @@
     useBackButton(10, () => {
         // Custom logic for hardware back button press
     });
+   
 
 </script>
 
@@ -66,12 +102,13 @@
 	#container #form-section,
 	#container #controls{
 		height: 100%;
+		padding: min(4dvh, 4dvw);
+
 	}
 
 	#container #controls{
 		display: flex;
 		justify-content: space-evenly;
-		padding: min(4dvh, 4dvw);
 	}
 
 	h3 {
@@ -83,6 +120,12 @@
     ion-toolbar{
         text-align: center;
     }
+
+	#section-one{
+		display: grid;
+		grid-template-columns: 2fr 1fr;
+		column-gap: 1dvw;
+	}
 
 	@media screen and (max-width: 325px) {
 
