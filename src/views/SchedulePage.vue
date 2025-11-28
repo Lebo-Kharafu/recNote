@@ -47,7 +47,21 @@
 								</ion-modal>
 							</ion-card>
 							<!--TODO: Add radio for duration vs time-->
+							<ion-toggle :enable-on-off-labels="true">Know Duration</ion-toggle>
 							<!--TODO: add input for above option-->
+							<div>
+								<ion-datetime-button datetime="time" slot="time-target">
+								</ion-datetime-button>
+
+								<ion-modal :keep-contents-mounted="true">
+									<ion-datetime id="time" presentation="time"
+										:show-default-buttons="true"></ion-datetime>
+								</ion-modal>
+
+							</div>
+							<div>
+								<ion-input label="Duration(Min)" type="number" inputmode="numeric"></ion-input>
+							</div>
 
 
 						</section>
@@ -56,15 +70,61 @@
 						<section id="section-three">
 
 							<!--TODO: add checkbox for rep -->
-							<!--TODO: rep count range with max of 1-to-4 -->
+							<ion-checkbox>Reprtitions?</ion-checkbox>
+							<!--TODO: rep count range max of 1-to-4 -->
+							<ion-range label-placement="fixed" :pin="true" label="Fixed Width Label" :snaps="true"
+								:min="1" :max="4"></ion-range>
 							<!--TODO: add multi check for daily-->
+							<div>
+								<ion-select aria-label="Fruit" placeholder="Select fruit"
+									@ionChange="handleChange($event)" @ionCancel="handleCancel()"
+									@ionDismiss="handleDismiss()" multiple="true">
+									<ion-select-option value="apples">Apples</ion-select-option>
+									<ion-select-option value="oranges">Oranges</ion-select-option>
+									<ion-select-option value="bananas">Bananas</ion-select-option>
+								</ion-select>
+							</div>
 							<!--TODO: add radio or select for week rep-->
+							<div>
+								<!--
+								<div>
+									<ion-select aria-label="Fruit" placeholder="Select fruit"
+										@ionChange="handleChange($event)" @ionCancel="handleCancel()"
+										@ionDismiss="handleDismiss()"
+										multiple="true">
+										<ion-select-option value="apples">Apples</ion-select-option>
+										<ion-select-option value="oranges">Oranges</ion-select-option>
+										<ion-select-option value="bananas">Bananas</ion-select-option>
+									</ion-select>
+								</div>
+								-->
+								<ion-radio-group value="strawberries">
+									<ion-radio value="grapes" justify="space-between">Grapes</ion-radio><br />
+									<ion-radio value="strawberries"
+										justify="space-between">Strawberries</ion-radio><br />
+									<ion-radio value="pineapple" justify="space-between">Pineapple</ion-radio><br />
+									<ion-radio value="cherries" justify="space-between">Cherries</ion-radio>
+								</ion-radio-group>
+							</div>
 							<!--TODO: add select for option-->
 
 						</section>
 
 						<section id="section-four">
 							<!--TODO: add  preview and confrim and save-->
+							<ion-card>
+								<ion-card-header>
+									<ion-card-title>Card Title</ion-card-title>
+									<ion-card-subtitle>Card Subtitle</ion-card-subtitle>
+								</ion-card-header>
+
+								<ion-card-content>
+									Here's a small text description for the card content. Nothing more, nothing less.
+								</ion-card-content>
+
+								<ion-button fill="clear">Cancel</ion-button>
+								<ion-button fill="clear">Save</ion-button>
+							</ion-card>
 
 						</section>
 
@@ -105,6 +165,20 @@
 	useBackButton(10, () => {
 		// Custom logic for hardware back button press
 	});
+
+
+	//@ts-ignore
+	const handleChange = (event) => {
+		console.log('ionChange fired with value: ' + event.detail.value);
+	};
+
+	const handleCancel = () => {
+		console.log('ionCancel fired');
+	};
+
+	const handleDismiss = () => {
+		console.log('ionDismiss fired');
+	};
 
 
 </script>
