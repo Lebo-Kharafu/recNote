@@ -4,11 +4,7 @@
             <ion-header :translucent="true">
                 <ion-toolbar>
                     <ion-card>
-                        <img
-                            id="header-img"
-                            alt="RecNote Icon"
-                            src="../../public/favicon.svg"
-                        />
+                        <img id="header-img" alt="RecNote Icon" src="../../public/favicon.svg" />
                     </ion-card>
                 </ion-toolbar>
             </ion-header>
@@ -30,7 +26,8 @@
                     </ion-card-header>
                 </ion-card>
 
-                <ion-card @click="navigate(`schedule`)">
+                <!-- <ion-card @click="navigate(`schedule`)"> -->
+                <ion-card id="click-trigger">
                     <!-- <img alt="Schedule Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
                     <ion-card-header>
                         <!-- <ListPlus  :size="100" /> -->
@@ -38,6 +35,11 @@
                         <ion-card-title>Schedule</ion-card-title>
                     </ion-card-header>
                 </ion-card>
+
+                <!-- Popover with trigger action -->
+                <ion-popover trigger="click-trigger" trigger-action="click">
+                    <ion-content class="ion-padding">Feature Coming Soon !!!</ion-content>
+                </ion-popover>
 
                 <ion-card @click="navigate(`upcoming`)">
                     <!-- <img alt="Upcoming Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
@@ -52,54 +54,54 @@
 </template>
 
 <script setup lang="ts">
-import { IonContent, IonHeader, IonPage, IonToolbar } from "@ionic/vue";
-import { IonCard, IonCardHeader, IonCardTitle } from "@ionic/vue";
-import { Mic, LayoutList, CalendarPlus, CalendarClock } from "lucide-vue-next";
-import { useRouter } from 'vue-router';
-const router = useRouter();
+    import { IonContent, IonHeader, IonPage, IonToolbar } from "@ionic/vue";
+    import { IonCard, IonCardHeader, IonCardTitle } from "@ionic/vue";
+    import { Mic, LayoutList, CalendarPlus, CalendarClock } from "lucide-vue-next";
+    import { useRouter } from 'vue-router';
+    const router = useRouter();
 
-const navigate = (rout:string) => {
-//   console.log(`I was press by ${rout}`);
-  router.push('/'+`${rout}`);
-}
+    const navigate = (rout: string) => {
+        //   console.log(`I was press by ${rout}`);
+        router.push('/' + `${rout}`);
+    }
 </script>
 
 <style scoped>
-#container {
-    text-align: center;
+    #container {
+        text-align: center;
 
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    
-    padding: min(5dvh,4dvw);
-}
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
 
-#container strong {
-    font-size: 20px;
-    line-height: 26px;
-}
+        padding: min(5dvh, 4dvw);
+    }
 
-#container p {
-    font-size: 16px;
-    line-height: 22px;
+    #container strong {
+        font-size: 20px;
+        line-height: 26px;
+    }
 
-    color: #8c8c8c;
+    #container p {
+        font-size: 16px;
+        line-height: 22px;
 
-    margin: 0;
-}
+        color: #8c8c8c;
 
-#container a {
-    text-decoration: none;
-}
+        margin: 0;
+    }
 
-ion-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
+    #container a {
+        text-decoration: none;
+    }
 
-#header-img {
-    max-height: 150px;
-}
+    ion-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #header-img {
+        max-height: 150px;
+    }
 </style>
