@@ -44,7 +44,7 @@
 						</ion-item>
 
 						<ion-item>
-							<div v-if="useDuration.valueOf()">
+							<div v-if="useDuration">
 								<ion-input label="Duration(Min)" type="number" inputmode="numeric"></ion-input>
 							</div>
 							<div v-else>
@@ -174,8 +174,8 @@
 	};
 
 	//@ts-ignore
-	let useDuration: boolean = ref(false);
-	// let useWeeks: boolean = ref(false); 
+	let useDuration = ref(false);
+	// let useWeeks = ref(false); 
 
 	const defaultBackPath = ref('/home');
 	useBackButton(10, () => {
@@ -197,7 +197,7 @@
 	};
 
 	const validateToggle = (event: ToggleCustomEvent<{ checked: boolean }>) => {
-		useDuration = event.detail.checked;
+		useDuration.value = event.detail.checked;
 	};
 
 

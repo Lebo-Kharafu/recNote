@@ -20,31 +20,27 @@
 					</p>
 				</div>
 				<div id="controls">
-					<h6>{{currentDate }}</h6>
+					<h6>{{ currentDate }}</h6>
 					<div style="background-color: black;">
 
 					</div>
 
 					<div class="control-btn-group">
 
-						<v-btn stacked variant="plain">
-                            <Pause :size="20" />
-                            <h3>pause</h3>
-                        </v-btn>
+						<v-btn stacked variant="plain" @click="pause()">
+							<Pause :size="20" />
+							<h3>pause</h3>
+						</v-btn>
 
 
-						<v-btn stacked rounded variant="plain">
-                            <Mic :size="50" />
-                        </v-btn>
-
-						<!-- <ion-button fill="outline">
+						<v-btn stacked rounded variant="plain" @click="record()">
 							<Mic :size="50" />
-						</ion-button> -->
+						</v-btn>
 
-						<v-btn stacked variant="plain">
-                            <Square :size="20" />
-                            <h3>stop</h3>
-                        </v-btn>
+						<v-btn stacked variant="plain" @click="stop()">
+							<Square :size="20" />
+							<h3>stop</h3>
+						</v-btn>
 
 					</div>
 
@@ -56,31 +52,49 @@
 
 <script setup lang="ts">
 
+	import { Mic, Play, Pause, Square } from "lucide-vue-next";
+	import { VBtn } from 'vuetify/components/VBtn';
 	import {
 		IonContent,
 		IonHeader,
 		IonPage,
 		IonToolbar,
 		IonTitle,
-	} from "@ionic/vue";
-	import {
-		IonCard,
-		IonCardHeader,
-		IonCardTitle,
 		IonBackButton,
 		IonButtons,
 	} from "@ionic/vue";
 
-	import { Mic,Play ,Pause ,Square  } from "lucide-vue-next";
-	import { ref } from "vue";
+	import { Recording } from "@/interfaces/recording";
 	import { useRouter } from "vue-router";
-	const router = useRouter();
-	import { VBtn } from 'vuetify/components/VBtn';
+	import { ref } from "vue";
 
-	let liveText = ref(`Lorem ipsum dolor, sit amet consectetur adipisicing elit. Odit repellat at, reprehenderit, soluta, mollitia aperiam alias facilis voluptates laborum placeat omnis hic. Facere quibusdam dolores, voluptate quas ipsa ut aperiam?`);
+	let recordingInProgress = ref<boolean>(false);
+	let recordingComplete = ref<boolean>(false);
+	let recordingPaused = ref<boolean>(false);
 	let currentDate = ref(new Date());
-	const navigate = (rout: string) => {
-		router.push("/" + `${rout}`);
+	const router = useRouter();
+	let liveText = ref(``);
+
+	let recordData: Recording;
+
+	const pause = () => {
+		console.log("This is the pause Button.")
+		recordingInProgress.value = false;
+		recordingPaused.value = true;
+
+	};
+	const stop = () => {
+		console.log("This is the stop Button.")
+		recordingComplete.value = true;
+		recordingPaused.value = true;
+		recordingInProgress.value = false;
+	};
+	const record = () => {
+		console.log("This is the record Button.")
+		if (!recordingInProgress.value) {
+			recordingPaused.value = false;
+			recordingInProgress.value = true;
+		}
 	};
 </script>
 
@@ -95,7 +109,7 @@
 		font-size: min(150%, 1.2rem);
 	}
 
-	h1{
+	h1 {
 		margin: 0;
 		padding: 0;
 	}
@@ -105,43 +119,43 @@
 		padding: 0;
 		font-size: min(70%, 1rem);
 	}
-	
+
 	#container {
 		text-align: center;
-		
+
 		display: grid;
 		grid-template-rows: auto 1fr 1fr;
-		
+
 		height: 100%;
 		width: auto;
 	}
-	
-	
+
+
 	#container #live-text,
 	#container #controls {
-		padding: min(3dvh,2dvw);
+		padding: min(3dvh, 2dvw);
 		max-width: 100dvw;
 	}
 
 	#container #controls {
 		display: grid;
 		grid-template-rows: auto 1fr 1fr;
-		row-gap: min(5px,1dvh);
+		row-gap: min(5px, 1dvh);
 	}
 
-	.control-btn-group{
+	.control-btn-group {
 		display: flex;
 		flex-direction: row;
 		justify-content: space-evenly;
-	} 
+	}
 
 	@media screen and (max-width: 325px) {
 		#container {
 			text-align: center;
-			
+
 			display: grid;
 			grid-template-rows: auto 1fr 1fr;
-			
+
 			height: 100%;
 			max-width: 100dvw;
 
@@ -171,7 +185,7 @@
 			row-gap: 1px;
 		}
 
-		.v-btn--stacked{
+		.v-btn--stacked {
 			min-width: auto !important;
 		}
 
