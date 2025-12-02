@@ -64,6 +64,8 @@
 		IonButtons,
 	} from "@ionic/vue";
 
+	import { VoiceRecorder } from 'capacitor-voice-recorder';
+	
 	import { Recording } from "@/interfaces/recording";
 	import { useRouter } from "vue-router";
 	import { ref } from "vue";

@@ -19,6 +19,7 @@
     "@capacitor/status-bar": "7.0.3",
     "@ionic/vue": "8.7.11",
     "@ionic/vue-router": "8.7.11",
+    "capacitor-voice-recorder": "7.0.6",
     "ionicons": "8.0.13",
     "lucide-vue-next": "0.555.0",
     "vite-plugin-vuetify": "^2.1.2",
