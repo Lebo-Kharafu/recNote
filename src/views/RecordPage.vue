@@ -65,7 +65,7 @@
 	} from "@ionic/vue";
 
 	import { VoiceRecorder } from 'capacitor-voice-recorder';
-	
+
 	import { Recording } from "@/interfaces/recording";
 	import { useRouter } from "vue-router";
 	import { ref } from "vue";
@@ -91,11 +91,29 @@
 		recordingPaused.value = true;
 		recordingInProgress.value = false;
 	};
-	const record = () => {
+	const record = async () => {
 		console.log("This is the record Button.")
 		if (!recordingInProgress.value) {
 			recordingPaused.value = false;
 			recordingInProgress.value = true;
+
+			// NEW: Request permission
+			try {
+				console.log("Requesting microphone permission.");
+				const permission = await VoiceRecorder.requestAudioRecordingPermission();
+				console.log("Permission result:", permission);
+
+				if (permission.value) {
+					liveText.value = "Permission granted! Ready to record.";
+				} else {
+					liveText.value = "Permission denied. Can't record.";
+					recordingInProgress.value = false;
+				}
+			} catch (error) {
+				console.error("Error getting permission:", error);
+				liveText.value = "Error getting permission.";
+				recordingInProgress.value = false;
+			}
 		}
 	};
 </script>
