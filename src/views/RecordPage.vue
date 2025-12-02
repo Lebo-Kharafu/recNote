@@ -32,13 +32,15 @@
 
 					<div class="control-btn-group">
 
-						<v-btn stacked variant="plain" @click="pause()" :disabled="!recordingInProgress">
+						<v-btn stacked variant="plain" @click="pause()"
+							:disabled="!recordingInProgress || recordingPaused">
 							<Pause :size="20" />
 							<h3>pause</h3>
 						</v-btn>
 
 
-						<v-btn stacked rounded variant="plain" @click="record()" :disabled="recordingInProgress">
+						<v-btn stacked rounded variant="plain" @click="record()"
+							:disabled="recordingInProgress && !recordingPaused">
 							<Mic :size="50" />
 						</v-btn>
 
@@ -86,6 +88,8 @@
 	let recordingDuration = ref<number>(0); // in milliseconds
 	let durationDisplay = ref<string>("00:00:00"); let durationInterval = ref<ReturnType<typeof setInterval> | null>(null);
 	let recordingStartTime = ref<number>(0);
+	let totalPausedTime = ref<number>(0);
+	let pauseStartTime = ref<number>(0);
 
 	const router = useRouter();
 	let liveText = ref(``);
@@ -102,30 +106,42 @@
 		return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 	};
 
+	// Pause function - ONLY pauses (doesn't resume)
 	const pause = async () => {
-		console.log("This is the pause Button.")
+		console.log("Pause button clicked.");
 
-		if (!recordingInProgress.value) {
-			console.log("Not recording, can't pause.");
+		if (!recordingInProgress.value || recordingPaused.value) {
+			console.log("Not recording or already paused.");
 			return;
 		}
 
-		// We'll implement the actual pause recording in Step 7
-		// For now, just update the UI state
-		recordingPaused.value = !recordingPaused.value;
+		try {
+			console.log("Pausing recording...");
 
-		if (recordingPaused.value) {
-			liveText.value = "Recording paused...";
-		} else {
-			liveText.value = "Recording resumed...";
+			// Pause the recording
+			await VoiceRecorder.pauseRecording();
+
+			// Record when we paused
+			pauseStartTime.value = Date.now();
+
+			// Update state
+			recordingPaused.value = true;
+
+			// Update UI
+			liveText.value = "Recording paused. Click mic to resume.";
+
+			console.log("Recording paused successfully.");
+
+		} catch (error) {
+			console.error("Error pausing recording:", error);
+			liveText.value = "Error pausing recording.";
 		}
 	};
 
-
+	// Stop recording
 	const stop = async () => {
-		console.log("This is the stop Button.")
+		console.log("Stop button clicked.");
 
-		// Only stop if we're actually recording
 		if (!recordingInProgress.value) {
 			console.log("Not recording, can't stop.");
 			return;
@@ -134,40 +150,47 @@
 		try {
 			console.log("Stopping recording...");
 
-			// 1. Stop the recording and get the data
+			if (recordingPaused.value) {
+				// If paused, resume first then stop
+				console.log("Resuming from paused state before stopping...");
+				await VoiceRecorder.resumeRecording();
+
+				// Add the final pause time
+				const finalPauseDuration = Date.now() - pauseStartTime.value;
+				totalPausedTime.value += finalPauseDuration;
+
+				// Small delay to ensure resume is processed
+				await new Promise(resolve => setTimeout(resolve, 100));
+			}
+
+			// Stop recording
 			const data: RecordingData = await VoiceRecorder.stopRecording();
 
-			// 2. Save the recording data
+			// Update state
 			recordingData.value = data;
-
-			// 3. Update state
 			recordingComplete.value = true;
 			recordingPaused.value = false;
 			recordingInProgress.value = false;
 
-			// 4. Stop the timer
+			// Stop timer
 			stopDurationTimer();
 
-			// 5. Use the actual duration from recording data
+			// Update duration
 			const finalDuration = data.value.msDuration;
 			recordingDuration.value = finalDuration;
 			durationDisplay.value = formatDuration(finalDuration);
 
-			// 6. Show success message
+			// Show success
 			liveText.value = "Recording saved!";
 
-			// 7. Log the data
-			console.log("Recording stopped. Data received:");
-			console.log("- MIME Type:", data.value.mimeType);
-			console.log("- Duration:", finalDuration, "ms");
+			console.log("Recording stopped. Duration:", finalDuration, "ms");
 
 		} catch (error) {
 			console.error("Error stopping recording:", error);
 			liveText.value = "Error stopping recording.";
-
-			// Reset state even if there's an error
 			recordingInProgress.value = false;
 			recordingComplete.value = true;
+			recordingPaused.value = false;
 			stopDurationTimer();
 		}
 	};
@@ -179,40 +202,72 @@
 			durationInterval.value = null;
 		}
 	};
-	const record = async () => {
-		console.log("This is the record Button.")
 
-		// Don't start if already recording
-		if (recordingInProgress.value) {
+	// Mic function - Starts new recording OR Resumes from pause
+	const record = async () => {
+		console.log("Mic button clicked.");
+
+		// If recording is paused, RESUME it
+		if (recordingInProgress.value && recordingPaused.value) {
+			console.log("Resuming from pause...");
+
+			try {
+				// Calculate how long we were paused
+				const pausedDuration = Date.now() - pauseStartTime.value;
+				totalPausedTime.value += pausedDuration;
+
+				// Resume recording
+				await VoiceRecorder.resumeRecording();
+
+				// Update state
+				recordingPaused.value = false;
+
+				// Update UI
+				liveText.value = "Recording resumed...";
+
+				console.log("Recording resumed successfully. Paused for:", pausedDuration, "ms");
+
+			} catch (error) {
+				console.error("Error resuming recording:", error);
+				liveText.value = "Error resuming recording.";
+			}
+
 			return;
 		}
 
-		// Reset states
-		recordingComplete.value = false;
-		recordingDuration.value = 0;
-		durationDisplay.value = "00:00:00";
+		// Don't start if already recording (and not paused)
+		if (recordingInProgress.value && !recordingPaused.value) {
+			return;
+		}
+
+		// Otherwise, start a NEW recording
 		try {
-			// 1. Request permission
+			// Reset states
+			recordingComplete.value = false;
+			recordingDuration.value = 0;
+			durationDisplay.value = "00:00:00";
+			totalPausedTime.value = 0;
+			pauseStartTime.value = 0;
+			recordingPaused.value = false;
+
+			// Request permission
 			console.log("Requesting microphone permission...");
 			const permission = await VoiceRecorder.requestAudioRecordingPermission();
-			console.log("Permission result:", permission);
 
 			if (!permission.value) {
 				liveText.value = "Permission denied. Can't record.";
 				return;
 			}
 
-			// 2. Update state
-			recordingPaused.value = false;
+			// Update state
 			recordingInProgress.value = true;
-			recordingComplete.value = false;
 
-			// 3. Start timer
+			// Start timer
 			recordingStartTime.value = Date.now();
 			startDurationTimer();
 
-			// 4. Start actual recording
-			console.log("Starting recording...");
+			// Start recording
+			console.log("Starting new recording...");
 			await VoiceRecorder.startRecording();
 			liveText.value = "Recording started! Speak now...";
 
@@ -220,7 +275,7 @@
 			console.error("Error starting recording:", error);
 			liveText.value = "Error starting recording.";
 			recordingInProgress.value = false;
-			stopDurationTimer(); // Clean up timer if error
+			stopDurationTimer();
 		}
 	};
 
@@ -234,18 +289,19 @@
 		// Update every second
 		durationInterval.value = setInterval(() => {
 			if (recordingInProgress.value && !recordingPaused.value) {
-				const elapsed = Date.now() - recordingStartTime.value;
+				const elapsed = Date.now() - recordingStartTime.value - totalPausedTime.value;
 				recordingDuration.value = elapsed;
 				durationDisplay.value = formatDuration(elapsed);
 			}
 		}, 1000);
 	};
 
+	// Clean up
 	onUnmounted(() => {
-	if (durationInterval.value) {
-		clearInterval(durationInterval.value);
-	}
-});
+		if (durationInterval.value) {
+			clearInterval(durationInterval.value);
+		}
+	});
 </script>
 
 <style scoped>
