@@ -23,7 +23,9 @@
 					</p>
 				</div>
 				<div id="controls">
-					<h6>{{ currentDate }}</h6>
+					<h6 v-if="recordingInProgress">{{ durationDisplay }}</h6>
+					<h6 v-else-if="recordingComplete">Duration: {{ durationDisplay }}</h6>
+					<h6 v-else>Ready to record</h6>
 					<div style="background-color: black;">
 
 					</div>
@@ -55,7 +57,7 @@
 
 <script setup lang="ts">
 
-	import { Mic, Play, Pause, Square } from "lucide-vue-next";
+	import { Mic, Pause, Square } from "lucide-vue-next";
 	import { VBtn } from 'vuetify/components/VBtn';
 	import {
 		IonContent,
@@ -71,72 +73,55 @@
 
 	import { Recording } from "@/interfaces/recording";
 	import { useRouter } from "vue-router";
-	import { ref } from "vue";
+	import { onUnmounted, ref } from "vue";
 
 	let recordingData = ref<RecordingData | null>(null);
 
 	let recordingInProgress = ref<boolean>(false);
 	let recordingComplete = ref<boolean>(false);
 	let recordingPaused = ref<boolean>(false);
-	let currentDate = ref(new Date());
+
+	// Replace: let currentDate = ref(new Date());
+	// With these duration variables:
+	let recordingDuration = ref<number>(0); // in milliseconds
+	let durationDisplay = ref<string>("00:00:00"); let durationInterval = ref<ReturnType<typeof setInterval> | null>(null);
+	let recordingStartTime = ref<number>(0);
+
 	const router = useRouter();
 	let liveText = ref(``);
 
 	let recordData: Recording;
 
-	const pause = () => {
-		if (recordingInProgress.value) {
-			return;
-		}
-		console.log("This is the pause Button.")
-		recordingInProgress.value = false;
-		recordingPaused.value = true;
+	// Format milliseconds to HH:MM:SS
+	const formatDuration = (ms: number): string => {
+		const totalSeconds = Math.floor(ms / 1000);
+		const hours = Math.floor(totalSeconds / 3600);
+		const minutes = Math.floor((totalSeconds % 3600) / 60);
+		const seconds = totalSeconds % 60;
 
+		return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 	};
 
-	// NEW: Auto-play function (temporary for testing)
-const autoPlayRecording = (data: RecordingData) => {
-	try {
-		console.log("Auto-playing recording for testing...");
-		
-		// Create a data URL from the base64 audio data
-		const base64Data = data.value.recordDataBase64;
-		const mimeType = data.value.mimeType;
-		const dataUrl = `data:${mimeType};base64,${base64Data}`;
-		
-		// Create audio element
-		const audio = new Audio(dataUrl);
-		
-		// Play the audio
-		audio.play();
-		
-		// Update UI to show playing
-		liveText.value = "Playing back your recording...";
+	const pause = async () => {
+		console.log("This is the pause Button.")
 
-		let isPlaying = ref<boolean>(false);
-		
-		// When audio finishes, update text
-		isPlaying.value = true;
-		audio.onended = () => {
-			isPlaying.value = false;
-			liveText.value = "Recording test complete! You can record again.";
-			console.log("Auto-playback finished.");
-		};
-		
-		// Handle errors
-		audio.onerror = (error) => {
-			console.error("Error playing audio:", error);
-			liveText.value = "Error playing back recording. Check console.";
-		};
-		
-	} catch (error) {
-		console.error("Error in auto-play:", error);
-		liveText.value = "Auto-play failed. Recording saved though.";
-	}
-};
+		if (!recordingInProgress.value) {
+			console.log("Not recording, can't pause.");
+			return;
+		}
+
+		// We'll implement the actual pause recording in Step 7
+		// For now, just update the UI state
+		recordingPaused.value = !recordingPaused.value;
+
+		if (recordingPaused.value) {
+			liveText.value = "Recording paused...";
+		} else {
+			liveText.value = "Recording resumed...";
+		}
+	};
 
 
-	// UPDATED: Replace the stop() function with this one
 	const stop = async () => {
 		console.log("This is the stop Button.")
 
@@ -160,20 +145,21 @@ const autoPlayRecording = (data: RecordingData) => {
 			recordingPaused.value = false;
 			recordingInProgress.value = false;
 
-			// 4. Show success message
-			liveText.value = "Recording saved successfully!";
+			// 4. Stop the timer
+			stopDurationTimer();
 
-			// 5. AUTO-PLAY FOR TESTING
-		// Wait a moment, then auto-play
-		setTimeout(() => {
-			autoPlayRecording(data);
-		}, 500); // Small delay to show the message first
+			// 5. Use the actual duration from recording data
+			const finalDuration = data.value.msDuration;
+			recordingDuration.value = finalDuration;
+			durationDisplay.value = formatDuration(finalDuration);
 
-			// 5. Log the data for now (we'll use it later)
+			// 6. Show success message
+			liveText.value = "Recording saved!";
+
+			// 7. Log the data
 			console.log("Recording stopped. Data received:");
 			console.log("- MIME Type:", data.value.mimeType);
-			console.log("- Duration:", data.value.msDuration, "ms");
-			console.log("- Data length:", data.value.recordDataBase64?.length, "characters");
+			console.log("- Duration:", finalDuration, "ms");
 
 		} catch (error) {
 			console.error("Error stopping recording:", error);
@@ -182,10 +168,17 @@ const autoPlayRecording = (data: RecordingData) => {
 			// Reset state even if there's an error
 			recordingInProgress.value = false;
 			recordingComplete.value = true;
+			stopDurationTimer();
 		}
 	};
 
-	// UPDATED: record() function with actual recording
+	// Helper function to stop the duration timer
+	const stopDurationTimer = () => {
+		if (durationInterval.value) {
+			clearInterval(durationInterval.value);
+			durationInterval.value = null;
+		}
+	};
 	const record = async () => {
 		console.log("This is the record Button.")
 
@@ -194,6 +187,10 @@ const autoPlayRecording = (data: RecordingData) => {
 			return;
 		}
 
+		// Reset states
+		recordingComplete.value = false;
+		recordingDuration.value = 0;
+		durationDisplay.value = "00:00:00";
 		try {
 			// 1. Request permission
 			console.log("Requesting microphone permission...");
@@ -210,7 +207,11 @@ const autoPlayRecording = (data: RecordingData) => {
 			recordingInProgress.value = true;
 			recordingComplete.value = false;
 
-			// 3. Start actual recording
+			// 3. Start timer
+			recordingStartTime.value = Date.now();
+			startDurationTimer();
+
+			// 4. Start actual recording
 			console.log("Starting recording...");
 			await VoiceRecorder.startRecording();
 			liveText.value = "Recording started! Speak now...";
@@ -219,8 +220,32 @@ const autoPlayRecording = (data: RecordingData) => {
 			console.error("Error starting recording:", error);
 			liveText.value = "Error starting recording.";
 			recordingInProgress.value = false;
+			stopDurationTimer(); // Clean up timer if error
 		}
 	};
+
+	// Start the duration timer
+	const startDurationTimer = () => {
+		// Clear any existing interval
+		if (durationInterval.value) {
+			clearInterval(durationInterval.value);
+		}
+
+		// Update every second
+		durationInterval.value = setInterval(() => {
+			if (recordingInProgress.value && !recordingPaused.value) {
+				const elapsed = Date.now() - recordingStartTime.value;
+				recordingDuration.value = elapsed;
+				durationDisplay.value = formatDuration(elapsed);
+			}
+		}, 1000);
+	};
+
+	onUnmounted(() => {
+	if (durationInterval.value) {
+		clearInterval(durationInterval.value);
+	}
+});
 </script>
 
 <style scoped>
@@ -244,6 +269,20 @@ const autoPlayRecording = (data: RecordingData) => {
 		padding: 0;
 		font-size: min(70%, 1rem);
 	}
+
+	/* Optional: Add a pulsing effect when recording */
+	#controls h6:has(+ .recording-active) {
+		color: #3880ff;
+		animation: pulse 1s infinite;
+	}
+
+	/*
+#controls h6 {
+	font-size: 1.1rem;
+	font-weight: 600;
+	min-height: 1.5rem; // Prevent layout shift 
+	margin: 10px 0;
+}*/
 
 	#container {
 		text-align: center;
@@ -286,20 +325,6 @@ const autoPlayRecording = (data: RecordingData) => {
 		/* Ionic primary blue */
 		font-weight: 500;
 	}
-
-	
-/* Add this to your existing styles */
-#live-text p.playing {
-	color: #9c27b0; /* Purple */
-	font-weight: 500;
-	animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-	0% { opacity: 1; }
-	50% { opacity: 0.7; }
-	100% { opacity: 1; }
-}
 
 
 	/* Success state - green text */
