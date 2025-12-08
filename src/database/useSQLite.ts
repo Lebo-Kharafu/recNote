@@ -5,11 +5,11 @@ let worker: Worker | null = null;
 
 let pendingCallbacks:Record<number, { resolve: (value: any) => void, reject: (reason: any) => void }> = {};
 
-let requestIdCounter = 0;
+let requestIdCounter: number = 0;
 
 export function useSQLite() {
-    // const isLoading = ref(true);
-  const isReady = ref(false);
+    // const isLoading = ref<boolean>(true);
+  const isReady = ref<boolean>(false);
   const error = ref< string| null>(null);
   
   // Initialize worker if not already done

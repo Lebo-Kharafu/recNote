@@ -16,9 +16,9 @@ import { useCapacitorSQLite } from './useCapacitorSQLite';
  **/
 export function useDatabase() {
   const { isNative, platform } = usePlatform();
-  
+
   console.info(`Database: Using ${isNative() ? 'Native' : 'WASM'} SQLite (platform: ${platform})`);
-  
+
   if (isNative()) {
     return useCapacitorSQLite();
   } else {

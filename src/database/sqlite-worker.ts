@@ -4,7 +4,7 @@ import { Recording, RecordingSqlValue } from '@/interfaces/recording';
 
 // Store database reference
 let db: OpfsDatabase;
-let isInitialized = false;
+let isInitialized: boolean = false;
 let messageQueue: MessageEvent<any>[] = [];
 
 // Set up message handler IMMEDIATELY

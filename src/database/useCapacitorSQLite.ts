@@ -6,11 +6,11 @@ let db: SQLiteDBConnection | null = null;
 let sqlite:SQLiteConnection | null = null;
 
 export function useCapacitorSQLite() {
-  const isReady = ref(false);
+  const isReady = ref<boolean>(false);
   const error = ref<string | null>(null);
 
-  const IS_ENCRYPTED = false;
-  const IS_READONLY = false;
+  const IS_ENCRYPTED: boolean = false;
+  const IS_READONLY: boolean = false;
 
   const initWorker = async () => {
 
