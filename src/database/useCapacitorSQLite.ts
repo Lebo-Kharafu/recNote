@@ -1,9 +1,11 @@
-import { ref } from 'vue';
 import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from '@capacitor-community/sqlite';
-import { SQL_STATEMENTS, DB_CONFIG, CREATE_RECORD_TABLE_SQL } from './schema.js';
+import { SQL_STATEMENTS, DB_CONFIG, CREATE_RECORD_TABLE_SQL } from './schema';
+import { Recording } from '@/interfaces/recording';
+import { Schedule } from '@/interfaces/schedule';
+import { ref } from 'vue';
 
 let db: SQLiteDBConnection | null = null;
-let sqlite:SQLiteConnection | null = null;
+let sqlite: SQLiteConnection | null = null;
 
 export function useCapacitorSQLite() {
   const isReady = ref<boolean>(false);
@@ -85,10 +87,50 @@ export function useCapacitorSQLite() {
     }
   };
 
+  const addRecord = async (record: Recording) => {
+
+  };
+
+  const getRecord = async (id: number) => {
+
+  };
+
+  const deleteRecord = async (id: number) => {
+
+  };
+
+  const getAllSchedules = async () => {
+
+  };
+
+  const addSchedule = async (schedule: Schedule) => {
+
+  };
+
+  const getSchedule = async (id: number) => {
+
+  };
+
+  const deleteSchedule = async (id: number) => {
+
+  };
+
+  const resetDatabase = async () => {
+
+  };
+
   return {
     initWorker,
     isReady,
     error,
+    addRecord,
+    getRecord,
+    deleteRecord,
     getAllRecords,
+    addSchedule,
+    getSchedule,
+    getAllSchedules,
+    deleteSchedule,
+    resetDatabase,
   };
 }
