@@ -1,18 +1,16 @@
 import { ref } from 'vue';
 
 // Singleton worker instance - shared across all components
-let worker = null;
+let worker: Worker | null = null;
 
-// Store callbacks by requestId instead of action
-let pendingCallbacks = {};
+let pendingCallbacks:Record<number, { resolve: (value: any) => void, reject: (reason: any) => void }> = {};
 
-// Counter for unique request IDs
 let requestIdCounter = 0;
 
 export function useSQLite() {
     // const isLoading = ref(true);
   const isReady = ref(false);
-  const error = ref(null);
+  const error = ref< string| null>(null);
   
   // Initialize worker if not already done
   const initWorker = () => {
@@ -21,7 +19,7 @@ export function useSQLite() {
       return Promise.resolve();
     }
     
-    return new Promise((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       // Create the worker from our worker file
       worker = new Worker(
         new URL('./sqlite-worker.js', import.meta.url),
@@ -76,7 +74,7 @@ export function useSQLite() {
   };
   
   // Helper to send message to worker and wait for response
-  const sendMessage = (action, payload = {}) => {
+  const sendMessage = (action: string, payload = {}) => {
     return new Promise((resolve, reject) => {
       if (!worker) {
         reject(new Error('Worker not initialized'));
@@ -104,7 +102,7 @@ export function useSQLite() {
   };
   
   // Public API methods
-  const addRecord = async (text) => {
+  const addRecord = async (text: string) => {
     const data = await sendMessage('ADD_RECORD', { text });
     return data; 
   };
@@ -114,7 +112,7 @@ export function useSQLite() {
     return data; 
   };
   
-  const deleteRecord = async (id) => {
+  const deleteRecord = async (id: number) => {
     const data = await sendMessage('DELETE_RECORD', { id });
     return data;
   };
@@ -128,8 +126,8 @@ export function useSQLite() {
     initWorker,
     isReady,
     error,
-    addItem,
-    getAllItems,
-    deleteItem,
+    addRecord,
+    getAllRecords,
+    deleteRecord,
   };
 }
