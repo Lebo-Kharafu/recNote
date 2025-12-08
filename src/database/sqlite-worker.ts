@@ -1,6 +1,6 @@
 import sqlite3InitModule, { OpfsDatabase } from '@sqlite.org/sqlite-wasm';
-import { SQL_STATEMENTS, DB_CONFIG, CREATE_RECORD_TABLE_SQL } from './schema.js';
-import { Recording, RecordingSqlValue } from '@/interfaces/recording';
+import { SQL_STATEMENTS, DB_CONFIG, CREATE_RECORD_TABLE_SQL, CREATE_SCHEDULE_TABLE_SQL } from './schema.js';
+import { RecordingSqlValue } from '@/interfaces/recording';
 
 // Store database reference
 let db: OpfsDatabase;
@@ -24,7 +24,7 @@ function handleMessage(event: MessageEvent<any>) {
     const { requestId, action, payload } = event.data;
 
     try {
-        let data: RecordingSqlValue[] | null;
+        let data: RecordingSqlValue[] | null = [];
 
         switch (action) {
 
@@ -49,6 +49,30 @@ function handleMessage(event: MessageEvent<any>) {
                     }
                 });
                 data = recordings;
+                break;
+
+            case 'GET_RECORD':
+                break;
+
+            case 'ADD_RECORD':
+                break;
+
+            case 'DELETE_RECORD':
+                break;
+
+            case 'GET_ALL_SCHEDULES':
+                break;
+
+            case 'GET_SCHEDULE':
+                break;
+
+            case 'ADD_SCHEDULE':
+                break;
+
+            case 'DELETE_SCHEDULE':
+                break;
+
+            case 'RESET_DATABASE':
                 break;
 
             default:
@@ -96,6 +120,7 @@ sqlite3InitModule({
 
     // Create our table if it doesn't exist
     db.exec(CREATE_RECORD_TABLE_SQL);
+    db.exec(CREATE_SCHEDULE_TABLE_SQL);
 
     // Mark as initialized
     isInitialized = true;
