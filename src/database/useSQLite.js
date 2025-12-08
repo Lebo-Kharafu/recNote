@@ -1,0 +1,135 @@
+import { ref } from 'vue';
+
+// Singleton worker instance - shared across all components
+let worker = null;
+
+// Store callbacks by requestId instead of action
+let pendingCallbacks = {};
+
+// Counter for unique request IDs
+let requestIdCounter = 0;
+
+export function useSQLite() {
+    // const isLoading = ref(true);
+  const isReady = ref(false);
+  const error = ref(null);
+  
+  // Initialize worker if not already done
+  const initWorker = () => {
+    if (worker) {
+      isReady.value = true;
+      return Promise.resolve();
+    }
+    
+    return new Promise((resolve, reject) => {
+      // Create the worker from our worker file
+      worker = new Worker(
+        new URL('./sqlite-worker.js', import.meta.url),
+        { type: 'module' }
+      );
+      
+      // Handle messages from worker
+      worker.onmessage = (event) => {
+        const { type,requestId, success, data, error: workerError } = event.data;
+        
+        if (type === 'WORKER_READY') {
+            // console.log('Worker is ready!');
+            isReady.value = true;
+            resolve();
+            return;
+          }
+
+          if (type === 'WORKER_ERROR') {
+            console.error('Worker initialization failed:', workerError);
+            error.value = workerError;
+            reject(new Error(workerError));
+            return;
+          }
+          
+        // Find the specific callback for THIS request
+        const callback = pendingCallbacks[requestId];
+
+        
+        if (!callback) {
+          console.warn(`No callback found for requestId: ${requestId}`);
+          return;
+        }
+        
+        // Call the appropriate callback
+        if (!success) {
+          callback.reject(new Error(workerError));
+        } else {
+          callback.resolve(data);
+        }
+        
+        // Clean up - remove this callback
+        delete pendingCallbacks[requestId];
+      };
+      
+      worker.onerror = (err) => {
+        console.error('Worker error:', err);
+        error.value = err.message;
+        reject(err);
+      };
+      
+    });
+  };
+  
+  // Helper to send message to worker and wait for response
+  const sendMessage = (action, payload = {}) => {
+    return new Promise((resolve, reject) => {
+      if (!worker) {
+        reject(new Error('Worker not initialized'));
+        return;
+      }
+      
+      // Generate unique request ID
+      const requestId = ++requestIdCounter;
+      
+      // Store callback for THIS specific request
+      pendingCallbacks[requestId] = { resolve, reject };
+      
+      // Send message to worker with requestId
+      worker.postMessage({ requestId, action, payload });
+      
+      // Optional: Timeout after 10 seconds
+      setTimeout(() => {
+        if (pendingCallbacks[requestId]) {
+          delete pendingCallbacks[requestId];
+          reject(new Error(`Request ${requestId} (${action}) timed out`));
+        }
+      }, 15000);
+
+    });
+  };
+  
+  // Public API methods
+  const addRecord = async (text) => {
+    const data = await sendMessage('ADD_RECORD', { text });
+    return data; 
+  };
+  
+  const getAllRecords = async () => {
+    const data = await sendMessage('GET_ALL_RECORDS');
+    return data; 
+  };
+  
+  const deleteRecord = async (id) => {
+    const data = await sendMessage('DELETE_RECORD', { id });
+    return data;
+  };
+  
+  const resetRecordDatabase = async () => {
+    const data = await sendMessage('RESET_DATABASE');
+    return data; 
+  };
+  
+  return {
+    initWorker,
+    isReady,
+    error,
+    addItem,
+    getAllItems,
+    deleteItem,
+  };
+}
