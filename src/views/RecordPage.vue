@@ -76,6 +76,7 @@
 	import { Recording } from "@/interfaces/recording";
 	import { useRouter } from "vue-router";
 	import { onUnmounted, ref } from "vue";
+import { Console } from "console";
 
 	let recordingData = ref<RecordingData | null>(null);
 
@@ -168,6 +169,7 @@
 
 			// Update state
 			recordingData.value = data;
+			console.log(recordingData.value);
 			recordingComplete.value = true;
 			recordingPaused.value = false;
 			recordingInProgress.value = false;
