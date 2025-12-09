@@ -1,4 +1,4 @@
-import sqlite3InitModule, { OpfsDatabase } from '@sqlite.org/sqlite-wasm';
+import sqlite3InitModule, { OpfsDatabase, SqlValue } from '@sqlite.org/sqlite-wasm';
 import { SQL_STATEMENTS, DB_CONFIG } from './schema';
 import { RecordingSqlValue } from '@/interfaces/recording';
 import { ScheduleSqlValue } from '@/interfaces/schedule';
@@ -35,7 +35,8 @@ function handleMessage(event: MessageEvent<any>) {
                 db.exec({
                     sql: SQL_STATEMENTS.SELECT_ALL_RECORDINGS,
                     rowMode: 'object',
-                    callback: (row) => {
+                    //TODO FIX TYPE
+                    callback: (row:any) => {
                         recordings.push({
                             id: row.id,
                             title: row.title,
@@ -60,7 +61,8 @@ function handleMessage(event: MessageEvent<any>) {
                     sql: SQL_STATEMENTS.GET_RECORD,
                     bind: [payload.id],
                     rowMode: 'object',
-                    callback: (row) => {
+                    //TODO FIX TYPE
+                    callback: (row:any) => {
                         record = { ...row };
                     }
                 });
@@ -109,7 +111,8 @@ function handleMessage(event: MessageEvent<any>) {
                 db.exec({
                     sql: SQL_STATEMENTS.SELECT_ALL_SCHEDULES,
                     rowMode: 'object',
-                    callback: (row) => {
+                    //TODO FIX TYPE
+                    callback: (row:any) => {
                         schedules.push({
                             id: row.id,
                             title: row.title,
@@ -129,7 +132,8 @@ function handleMessage(event: MessageEvent<any>) {
                     sql: SQL_STATEMENTS.GET_SCHEDULE,
                     bind: [payload.id],
                     rowMode: 'object',
-                    callback: (row) => {
+                    //TODO FIX TYPE
+                    callback: (row:any) => {
                         schedule = { ...row };
                     }
                 });
