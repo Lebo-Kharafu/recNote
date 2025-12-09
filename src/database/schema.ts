@@ -25,17 +25,11 @@ export const RECORD_TABLE: {} = {
 export const SCHEDULE_TABLE: {} = {
   name: 'schedules',  
   columns: {   
-    id: 'INTEGER PRIMARY KEY AUTOINCREMENT',  
+    id: 'INTEGER PRIMARY KEY AUTOINCREMENT',
     title: 'TEXT NOT NULL',
-    path: 'TEXT NOT NULL',
-    cover: 'BLOB',
-    audio: 'BLOB',
-    date: 'TEXT DEFAULT CURRENT_TIMESTAMP',
-    duration: 'INTEGER NOT NULL',
-    liveTranscription: 'TEXT',
-    postTranscription: 'TEXT',
-    notes: 'TEXT'
-
+    date: 'TEXT NOT NULL',
+    startTime: 'TEXT NOT NULL', 
+    duration: 'INTEGER NOT NULL'
   }
 };
 
@@ -71,6 +65,10 @@ export const SQL_STATEMENTS = {
   INSERT_SCHEDULE: 'INSERT INTO schedules (title,date,startTime,duration) VALUES (?, ?, ?, ?)',
   SELECT_ALL_RECORDINGS: 'SELECT * FROM recordings ORDER BY date DESC',
   SELECT_ALL_SCHEDULES: 'SELECT * FROM schedules ORDER BY date DESC',
+  GET_SCHEDULE: 'SELECT * FROM schedules WHERE id = ?',
+  GET_RECORD: 'SELECT * FROM recordings WHERE id = ?',
+  DROP_SCHEDULE_TABLE: 'DROP TABLE IF EXISTS schedules',
+  DROP_RECORD_TABLE: 'DROP TABLE IF EXISTS recordings',
   DELETE_SCHEDULE: 'DELETE FROM schedules WHERE id = ?',
   DELETE_RECORD: 'DELETE FROM recordings WHERE id = ?',
 };

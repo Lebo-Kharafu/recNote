@@ -4,7 +4,7 @@ export interface Schedule {
   id:number;
   title: string;
   date: string;
-  startTme: string;
+  startTime: string;
   duration: number;
 }
 
@@ -12,6 +12,6 @@ export interface ScheduleSqlValue {
   id:SqlValue;
   title: SqlValue;
   date: SqlValue;
-  startTme: SqlValue;
+  startTime: SqlValue;
   duration: SqlValue;
 }

@@ -1,9 +1,11 @@
 import sqlite3InitModule, { OpfsDatabase } from '@sqlite.org/sqlite-wasm';
-import { SQL_STATEMENTS, DB_CONFIG, CREATE_RECORD_TABLE_SQL, CREATE_SCHEDULE_TABLE_SQL } from './schema.js';
+import { SQL_STATEMENTS, DB_CONFIG, CREATE_RECORD_TABLE_SQL, CREATE_SCHEDULE_TABLE_SQL } from './schema';
 import { RecordingSqlValue } from '@/interfaces/recording';
+import { ScheduleSqlValue } from '@/interfaces/schedule';
 
 // Store database reference
-let db: OpfsDatabase;
+//TODO FIX TYPE
+let db: OpfsDatabase | any;
 let isInitialized: boolean = false;
 let messageQueue: MessageEvent<any>[] = [];
 
@@ -24,11 +26,11 @@ function handleMessage(event: MessageEvent<any>) {
     const { requestId, action, payload } = event.data;
 
     try {
-        let data: RecordingSqlValue[] | null = [];
+        let data: RecordingSqlValue[] | {} | null = [];
 
         switch (action) {
 
-            case 'GET_ALL_RECORDS':
+            case 'GET_ALL_RECORDS': {
                 let recordings: RecordingSqlValue[] = [];
                 db.exec({
                     sql: SQL_STATEMENTS.SELECT_ALL_RECORDINGS,
@@ -50,33 +52,133 @@ function handleMessage(event: MessageEvent<any>) {
                 });
                 data = recordings;
                 break;
+            }
 
-            case 'GET_RECORD':
+            case 'GET_RECORD': {
+                let record = {};
+                db.exec({
+                    sql: SQL_STATEMENTS.GET_RECORD,
+                    bind: [payload.id],
+                    rowMode: 'object',
+                    callback: (row) => {
+                        record = { ...row };
+                    }
+                });
+                data = record;
                 break;
+            }
 
-            case 'ADD_RECORD':
+            case 'ADD_RECORD': {
+                const recordValues = [
+                    payload.title,
+                    payload.path,
+                    payload.duration,
+                    payload.cover,
+                    payload.audio,
+                    payload.liveTranscription,
+                    payload.postTranscription,
+                    payload.notes
+                ];
+                db.exec({
+                    sql: SQL_STATEMENTS.INSERT_RECORD,
+                    bind: recordValues,
+                });
+                data = {
+                    id: db.lastInsertRowid,
+                    // id: db.lastID,
+                    ...payload,
+                };
                 break;
+            }
 
-            case 'DELETE_RECORD':
+            case 'DELETE_RECORD': {
+                db.exec({
+                    sql: SQL_STATEMENTS.DELETE_RECORD,
+                    bind: [payload.id],
+
+                });
+                data = {
+                    id: payload.id,
+                    deleted: true,
+                };
                 break;
+            }
 
-            case 'GET_ALL_SCHEDULES':
+            case 'GET_ALL_SCHEDULES': {
+                let schedules: ScheduleSqlValue[] = [];
+                db.exec({
+                    sql: SQL_STATEMENTS.SELECT_ALL_SCHEDULES,
+                    rowMode: 'object',
+                    callback: (row) => {
+                        schedules.push({
+                            id: row.id,
+                            title: row.title,
+                            date: row.date,
+                            startTime: row.startTime,
+                            duration: row.duration,
+                        });
+                    }
+                });
+                data = schedules;
                 break;
+            }
 
-            case 'GET_SCHEDULE':
+            case 'GET_SCHEDULE': {
+                let schedule = {};
+                db.exec({
+                    sql: SQL_STATEMENTS.GET_SCHEDULE,
+                    bind: [payload.id],
+                    rowMode: 'object',
+                    callback: (row) => {
+                        schedule = { ...row };
+                    }
+                });
+                data = schedule;
                 break;
+            }
 
-            case 'ADD_SCHEDULE':
+            case 'ADD_SCHEDULE': {
+                const scheduleValues = [
+                    payload.title,
+                    payload.date,
+                    payload.startTime,
+                    payload.duration
+                ];
+                db.exec({
+                    sql: SQL_STATEMENTS.INSERT_SCHEDULE,
+                    bind: scheduleValues,
+                });
+                data = {
+                    id: db.lastInsertRowid,
+                    ...payload,
+                };
                 break;
+            }
 
-            case 'DELETE_SCHEDULE':
+            case 'DELETE_SCHEDULE': {
+                db.exec({
+                    sql: SQL_STATEMENTS.DELETE_RECORD,
+                    bind: [payload.id],
+                });
+                data = {
+                    id: payload.id,
+                    deleted: true,
+                };
                 break;
+            }
 
-            case 'RESET_DATABASE':
+            case 'RESET_DATABASE': {
+                db.exec(SQL_STATEMENTS.DROP_RECORD_TABLE);
+                db.exec(SQL_STATEMENTS.DROP_SCHEDULE_TABLE);
+                db.exec(CREATE_RECORD_TABLE_SQL);
+                db.exec(CREATE_SCHEDULE_TABLE_SQL);
+                data = { reset: true };
                 break;
+            }
 
-            default:
+            default: {
                 throw new Error(`Unknown action: ${action}`);
+            }
         }
 
         // Send standardized success response back to main thread
