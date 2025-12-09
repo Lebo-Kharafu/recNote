@@ -33,7 +33,7 @@ export const SCHEDULE_TABLE: {} = {
   }
 };
 
-export const CREATE_RECORD_TABLE_SQL: string = `
+const CREATE_RECORD_TABLE_SQL: string = `
   CREATE TABLE IF NOT EXISTS recordings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
@@ -48,7 +48,7 @@ export const CREATE_RECORD_TABLE_SQL: string = `
   )
 `;
 
-export const CREATE_SCHEDULE_TABLE_SQL: string = `
+const CREATE_SCHEDULE_TABLE_SQL: string = `
   CREATE TABLE IF NOT EXISTS schedules (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,

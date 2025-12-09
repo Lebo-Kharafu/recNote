@@ -1,5 +1,5 @@
 import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from '@capacitor-community/sqlite';
-import { SQL_STATEMENTS, DB_CONFIG, CREATE_RECORD_TABLE_SQL, CREATE_SCHEDULE_TABLE_SQL } from './schema';
+import { SQL_STATEMENTS, DB_CONFIG} from './schema';
 import { Recording } from '@/interfaces/recording';
 import { Schedule } from '@/interfaces/schedule';
 import { ref } from 'vue';
@@ -44,8 +44,8 @@ export function useCapacitorSQLite() {
       await db.open();
       console.log('Capacitor SQLite database opened:', DB_CONFIG.name);
 
-      await db.execute(CREATE_RECORD_TABLE_SQL);
-      await db.execute(CREATE_SCHEDULE_TABLE_SQL);
+      await db.execute(SQL_STATEMENTS.CREATE_RECORD_TABLE);
+      await db.execute(SQL_STATEMENTS.CREATE_SCHEDULE_TABLE);
       console.log('Table created/verified');
 
       isReady.value = true;
@@ -217,8 +217,8 @@ export function useCapacitorSQLite() {
     try {
       await db?.execute(SQL_STATEMENTS.CREATE_RECORD_TABLE);
       await db?.execute(SQL_STATEMENTS.CREATE_SCHEDULE_TABLE);
-      await db?.execute(CREATE_RECORD_TABLE_SQL);
-      await db?.execute(CREATE_SCHEDULE_TABLE_SQL);
+      await db?.execute(SQL_STATEMENTS.CREATE_RECORD_TABLE);
+      await db?.execute(SQL_STATEMENTS.CREATE_SCHEDULE_TABLE);
 
       return { reset: true };
 

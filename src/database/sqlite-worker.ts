@@ -1,5 +1,5 @@
 import sqlite3InitModule, { OpfsDatabase } from '@sqlite.org/sqlite-wasm';
-import { SQL_STATEMENTS, DB_CONFIG, CREATE_RECORD_TABLE_SQL, CREATE_SCHEDULE_TABLE_SQL } from './schema';
+import { SQL_STATEMENTS, DB_CONFIG } from './schema';
 import { RecordingSqlValue } from '@/interfaces/recording';
 import { ScheduleSqlValue } from '@/interfaces/schedule';
 
@@ -170,8 +170,8 @@ function handleMessage(event: MessageEvent<any>) {
             case 'RESET_DATABASE': {
                 db.exec(SQL_STATEMENTS.DROP_RECORD_TABLE);
                 db.exec(SQL_STATEMENTS.DROP_SCHEDULE_TABLE);
-                db.exec(CREATE_RECORD_TABLE_SQL);
-                db.exec(CREATE_SCHEDULE_TABLE_SQL);
+                db.exec(SQL_STATEMENTS.CREATE_RECORD_TABLE);
+                db.exec(SQL_STATEMENTS.CREATE_SCHEDULE_TABLE);
                 data = { reset: true };
                 break;
             }
@@ -221,8 +221,8 @@ sqlite3InitModule({
     db = new sqlite3.oo1.OpfsDb('/' + DB_CONFIG.name + '.sqlite3');
 
     // Create our table if it doesn't exist
-    db.exec(CREATE_RECORD_TABLE_SQL);
-    db.exec(CREATE_SCHEDULE_TABLE_SQL);
+    db.exec(SQL_STATEMENTS.CREATE_RECORD_TABLE);
+    db.exec(SQL_STATEMENTS.CREATE_SCHEDULE_TABLE);
 
     // Mark as initialized
     isInitialized = true;
