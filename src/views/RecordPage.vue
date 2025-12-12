@@ -53,11 +53,22 @@
 
 				</div>
 			</section>
+
+			<SaveRecordingModal 
+				:is-open="showSaveModal" 
+				:audio-blob="recordedAudioBlob"
+				:duration="recordedDurationSeconds" 
+				@close="showSaveModal = false" 
+				@save="saveToDatabase" 
+			/>
+
 		</ion-content>
 	</ion-page>
 </template>
 
 <script setup lang="ts">
+	import lamejs from 'lamejs';
+	import { Filesystem, Directory } from '@capacitor/filesystem';
 
 	import { Mic, Pause, Square } from "lucide-vue-next";
 	import { VBtn } from 'vuetify/components/VBtn';
@@ -70,21 +81,27 @@
 		IonBackButton,
 		IonButtons,
 	} from "@ionic/vue";
+	import SaveRecordingModal  from "@/components/SaveRecordingModal.vue";
 
 	import { VoiceRecorder, RecordingData } from 'capacitor-voice-recorder';
 
 	import { Recording } from "@/interfaces/recording";
 	import { useRouter } from "vue-router";
-	import { onUnmounted, ref } from "vue";
-import { Console } from "console";
+	import { onMounted,onUnmounted, ref } from "vue";
+
+	import { useDatabase } from '@/database/useDatabase';
+	const { addRecord } = useDatabase();
 
 	let recordingData = ref<RecordingData | null>(null);
+
+	const showSaveModal = ref(false);
+	const recordedAudioBlob = ref<Blob | null>(null);
+	const recordedDurationSeconds = ref(0);
 
 	let recordingInProgress = ref<boolean>(false);
 	let recordingComplete = ref<boolean>(false);
 	let recordingPaused = ref<boolean>(false);
 
-	// Replace: let currentDate = ref(new Date());
 	// With these duration variables:
 	let recordingDuration = ref<number>(0); // in milliseconds
 	let durationDisplay = ref<string>("00:00:00"); let durationInterval = ref<ReturnType<typeof setInterval> | null>(null);
@@ -106,6 +123,22 @@ import { Console } from "console";
 
 		return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 	};
+
+	const blobToUint8Array = (blob: Blob): Promise<Uint8Array> => {
+  return blob.arrayBuffer().then(buffer => new Uint8Array(buffer));
+};
+
+const ensureRecordingsFolder = async () => {
+  try {
+    await Filesystem.mkdir({
+      path: 'Recordings',
+      directory: Directory.Documents,   // safe place on iOS & Android
+      recursive: true,
+    });
+  } catch (e) {
+    // folder probably already exists → ignore error
+  }
+};
 
 	// Pause function - ONLY pauses (doesn't resume)
 	const pause = async () => {
@@ -167,6 +200,18 @@ import { Console } from "console";
 			// Stop recording
 			const data: RecordingData = await VoiceRecorder.stopRecording();
 
+			const base64String = data.value.recordDataBase64!;
+			const binaryString = atob(base64String);
+
+			const bytes = new Uint8Array(binaryString.length);
+			for (let i = 0; i < binaryString.length; i++) {
+				bytes[i] = binaryString.charCodeAt(i);
+			}
+
+			const audioFile = new Blob([bytes], { type: data.value.mimeType });
+
+			console.log("We now have a real audio file!", "audioFile = ", { audioFile });
+
 			// Update state
 			recordingData.value = data;
 			console.log(recordingData.value);
@@ -181,6 +226,11 @@ import { Console } from "console";
 			const finalDuration = data.value.msDuration;
 			recordingDuration.value = finalDuration;
 			durationDisplay.value = formatDuration(finalDuration);
+
+			recordedAudioBlob.value = audioFile;
+			recordedDurationSeconds.value = Math.round(data.value.msDuration / 1000);
+
+			showSaveModal.value = true;
 
 			// Show success
 			liveText.value = "Recording saved!";
@@ -298,7 +348,38 @@ import { Console } from "console";
 		}, 1000);
 	};
 
-	// Clean up
+	const saveToDatabase = async (saveInfo: {
+  title: string;
+  audioBlob: Blob;
+  coverImage: Blob | null;
+  duration: number;
+  notes: string;
+}) => {
+		console.log("User wants to save:", saveInfo.title);
+
+		const audioBytes = await blobToUint8Array(saveInfo.audioBlob);
+		const coverBytes = saveInfo.coverImage ? await blobToUint8Array(saveInfo.coverImage) : null;
+
+		await addRecord({
+			title: saveInfo.title,
+			path: saveInfo.title + ".mp3",
+			duration: saveInfo.duration,
+			cover: coverBytes,
+			audio: audioBytes,
+			notes: saveInfo.notes || "",
+			liveTranscription: "",
+			postTranscription: "",
+			date: new Date().toISOString(),
+		});
+
+		alert("Saved to database!");
+		showSaveModal.value = false;
+	};
+
+	onMounted(async () => {
+  await ensureRecordingsFolder();
+});
+
 	onUnmounted(() => {
 		if (durationInterval.value) {
 			clearInterval(durationInterval.value);
