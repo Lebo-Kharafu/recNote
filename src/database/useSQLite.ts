@@ -104,7 +104,7 @@ export function useSQLite() {
   };
 
   // Public API methods
-  const addRecord = async (record: Recording) => {
+  const addRecord = async (record: Omit<Recording,"id">) => {
     const data = await sendMessage('ADD_RECORD',  record );
     return data;
   };
@@ -124,7 +124,7 @@ export function useSQLite() {
     return data;
   };
 
-  const addSchedule = async (schedule: Schedule) => {
+  const addSchedule = async (schedule:Omit<Schedule,"id">) => {
     const data = await sendMessage('ADD_SCHEDULE', schedule);
     return data;
   };

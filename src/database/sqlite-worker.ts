@@ -161,7 +161,7 @@ function handleMessage(event: MessageEvent<any>) {
 
             case 'DELETE_SCHEDULE': {
                 db.exec({
-                    sql: SQL_STATEMENTS.DELETE_RECORD,
+                    sql: SQL_STATEMENTS.DELETE_SCHEDULE,
                     bind: [payload.id],
                 });
                 data = {
