@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router';
+import { initializeDatabase } from '@/database/init'
 
 import { IonicVue } from '@ionic/vue';
 import { createVuetify } from 'vuetify';
@@ -49,6 +50,11 @@ const app = createApp(App)
   .use(IonicVue)
   .use(router);
 
-router.isReady().then(() => {
-  app.mount('#app');
-});
+initializeDatabase().then(() => {
+  router.isReady().then(() => {
+    app.mount('#app');
+  });
+}).catch(err => {
+  console.error('Database failed to start:', err);
+  alert('Critical error: Database failed');
+})
