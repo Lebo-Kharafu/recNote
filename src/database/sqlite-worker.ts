@@ -85,9 +85,9 @@ function handleMessage(event: MessageEvent<any>) {
                     sql: SQL_STATEMENTS.INSERT_RECORD,
                     bind: recordValues,
                 });
+                const lastId = db.selectValue(SQL_STATEMENTS.SELECT_LAST_ROW_ID);
                 data = {
-                    id: db.lastInsertRowid,
-                    // id: db.lastID,
+                    id: lastId,
                     ...payload,
                 };
                 break;
@@ -152,8 +152,9 @@ function handleMessage(event: MessageEvent<any>) {
                     sql: SQL_STATEMENTS.INSERT_SCHEDULE,
                     bind: scheduleValues,
                 });
+                const lastId = db.selectValue(SQL_STATEMENTS.SELECT_LAST_ROW_ID);
                 data = {
-                    id: db.lastInsertRowid,
+                    id: lastId,
                     ...payload,
                 };
                 break;

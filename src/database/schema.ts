@@ -61,6 +61,7 @@ const CREATE_SCHEDULE_TABLE_SQL: string = `
 export const SQL_STATEMENTS = {
   CREATE_SCHEDULE_TABLE: CREATE_SCHEDULE_TABLE_SQL,
   CREATE_RECORD_TABLE: CREATE_RECORD_TABLE_SQL,
+  SELECT_LAST_ROW_ID: 'SELECT last_insert_rowid()',
   INSERT_RECORD: 'INSERT INTO recordings (title,path,duration,cover,audio,liveTranscription,postTranscription,notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
   INSERT_SCHEDULE: 'INSERT INTO schedules (title,date,startTime,duration) VALUES (?, ?, ?, ?)',
   SELECT_ALL_RECORDINGS: 'SELECT * FROM recordings ORDER BY date DESC',

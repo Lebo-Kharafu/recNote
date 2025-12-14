@@ -58,6 +58,9 @@
 </template>
 
 <script setup lang="ts">
+	import { useDatabase } from '@/database/useDatabase';
+	const { addRecord } = useDatabase();
+	import { convertToMp3 } from '@/utils/audioConverter';
 
 	import { Mic, Pause, Square } from "lucide-vue-next";
 	import { VBtn } from 'vuetify/components/VBtn';
@@ -76,7 +79,6 @@
 	import { Recording } from "@/interfaces/recording";
 	import { useRouter } from "vue-router";
 	import { onUnmounted, ref } from "vue";
-import { Console } from "console";
 
 	let recordingData = ref<RecordingData | null>(null);
 
@@ -141,61 +143,90 @@ import { Console } from "console";
 
 	// Stop recording
 	const stop = async () => {
-		console.log("Stop button clicked.");
+  console.log("Stop button clicked.");
 
-		if (!recordingInProgress.value) {
-			console.log("Not recording, can't stop.");
-			return;
-		}
+  if (!recordingInProgress.value) {
+    console.log("Not recording, can't stop.");
+    return;
+  }
 
-		try {
-			console.log("Stopping recording...");
+  try {
+    console.log("Stopping recording...");
 
-			if (recordingPaused.value) {
-				// If paused, resume first then stop
-				console.log("Resuming from paused state before stopping...");
-				await VoiceRecorder.resumeRecording();
+    if (recordingPaused.value) {
+      console.log("Resuming from paused state before stopping...");
+      await VoiceRecorder.resumeRecording();
 
-				// Add the final pause time
-				const finalPauseDuration = Date.now() - pauseStartTime.value;
-				totalPausedTime.value += finalPauseDuration;
+      const finalPauseDuration = Date.now() - pauseStartTime.value;
+      totalPausedTime.value += finalPauseDuration;
 
-				// Small delay to ensure resume is processed
-				await new Promise(resolve => setTimeout(resolve, 100));
-			}
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
 
-			// Stop recording
-			const data: RecordingData = await VoiceRecorder.stopRecording();
+    // Stop recording
+    const data: RecordingData = await VoiceRecorder.stopRecording();
 
-			// Update state
-			recordingData.value = data;
-			console.log(recordingData.value);
-			recordingComplete.value = true;
-			recordingPaused.value = false;
-			recordingInProgress.value = false;
+    // Update state
+    recordingData.value = data;
+    console.log('=== RECORDING DATA ===');
+    console.log('MIME Type:', data.value.mimeType);
+    console.log('Duration:', data.value.msDuration, 'ms');
+    console.log('======================');
 
-			// Stop timer
-			stopDurationTimer();
+    // Convert to MP3
+    console.log('Converting to MP3...');
+	//TODO FIX THE "TRUST ME BRO"
+    const mp3Bytes = await convertToMp3(
+      data.value.recordDataBase64!,
+      data.value.mimeType
+    );
+    console.log('MP3 conversion complete. Size:', mp3Bytes.length, 'bytes');
 
-			// Update duration
-			const finalDuration = data.value.msDuration;
-			recordingDuration.value = finalDuration;
-			durationDisplay.value = formatDuration(finalDuration);
+	
 
-			// Show success
-			liveText.value = "Recording saved!";
+    recordingComplete.value = true;
+    recordingPaused.value = false;
+    recordingInProgress.value = false;
 
-			console.log("Recording stopped. Duration:", finalDuration, "ms");
+    stopDurationTimer();
 
-		} catch (error) {
-			console.error("Error stopping recording:", error);
-			liveText.value = "Error stopping recording.";
-			recordingInProgress.value = false;
-			recordingComplete.value = true;
-			recordingPaused.value = false;
-			stopDurationTimer();
-		}
-	};
+    const finalDuration = data.value.msDuration;
+    recordingDuration.value = finalDuration;
+    durationDisplay.value = formatDuration(finalDuration);
+
+	// Save to database
+console.log('Saving to database...');
+const timestamp = new Date().toISOString();
+const recordingToSave: Omit<Recording, 'id'> = {
+  title: `Recording ${timestamp}`,
+  path: '', // We'll handle OPFS file path next
+  cover: new Uint8Array(), // Empty for now
+  audio: mp3Bytes, // Our MP3 bytes
+  date: timestamp,
+  duration: finalDuration,
+  liveTranscription: '',
+  postTranscription: '',
+  notes: ''
+};
+
+
+const savedRecord = await addRecord(recordingToSave);
+//@ts-ignore
+console.log('Saved to database with ID:', savedRecord);
+
+    liveText.value = "Recording saved!";
+
+    console.log("Recording stopped. Duration:", finalDuration, "ms");
+
+  } catch (error) {
+    console.error("Error stopping recording:", error);
+    liveText.value = "Error stopping recording.";
+    recordingInProgress.value = false;
+    recordingComplete.value = true;
+    recordingPaused.value = false;
+    stopDurationTimer();
+  }
+};
 
 	// Helper function to stop the duration timer
 	const stopDurationTimer = () => {

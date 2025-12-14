@@ -1,0 +1,15 @@
+import { useDatabase } from '@/database/useDatabase';
+
+let initialized = false;
+
+export async function initializeDatabase() {
+  if (initialized) return;  // run only once
+
+  const { initWorker, isReady } = useDatabase();
+
+  console.log('Initializing database...');
+  await initWorker();               
+  console.log('Database initialized and ready:', isReady.value);
+
+  initialized = true;
+}
