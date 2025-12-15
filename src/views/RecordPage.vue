@@ -66,11 +66,8 @@
 				<ion-content class="ion-padding">
 					<ion-item>
 						<ion-label position="stacked">Title <span style="color: red;">*</span></ion-label>
-						<ion-input 
-							v-model="saveTitle" 
-							placeholder="Enter a title for this recording"
-							@ionInput="sanitizeTitle"
-							clear-input>
+						<ion-input v-model="saveTitle" placeholder="Enter a title for this recording"
+							@ionInput="sanitizeTitle" clear-input>
 						</ion-input>
 					</ion-item>
 
@@ -91,7 +88,7 @@
 
 <script setup lang="ts">
 	import { useDatabase } from '@/database/useDatabase';
-	const { addRecord } = useDatabase();
+	import { saveMp3ToAndroid } from '@/utils/nativeFileStorage';
 	import { convertToMp3 } from '@/utils/audioConverter';
 	import { saveMp3ToOPFS } from '@/utils/fileStorage';
 	import { usePlatform } from '@/database/usePlatform';
@@ -121,7 +118,8 @@
 	import { Recording } from "@/interfaces/recording";
 	import { useRouter } from "vue-router";
 	import { onUnmounted, ref } from "vue";
-	const { isWeb } = usePlatform();
+	const { isWeb, isAndroid } = usePlatform();
+	const { addRecord } = useDatabase();
 
 	let recordingData = ref<RecordingData | null>(null);
 
@@ -159,12 +157,12 @@
 	};
 
 	const sanitizeTitle = (event: any) => {
-  const input = event.target.value;
-  // Remove all non-alphanumeric characters (keep letters, numbers, spaces)
-  const sanitized = input.replace(/[^a-zA-Z0-9\s]/g, '');
-  saveTitle.value = sanitized;
-  event.target.value = sanitized;
-};
+		const input = event.target.value;
+		// Remove all non-alphanumeric characters (keep letters, numbers, spaces)
+		const sanitized = input.replace(/[^a-zA-Z0-9\s]/g, '');
+		saveTitle.value = sanitized;
+		event.target.value = sanitized;
+	};
 
 	// Pause function - ONLY pauses (doesn't resume)
 	const pause = async () => {
@@ -290,7 +288,7 @@
 
 			} catch (error) {
 				console.error("Error resuming recording:", error);
-				liveText.value = "Error resuming recording.";
+				liveText.value = "Error resuming recording." +error;
 			}
 
 			return;
@@ -334,7 +332,7 @@
 
 		} catch (error) {
 			console.error("Error starting recording:", error);
-			liveText.value = "Error starting recording.";
+			liveText.value = "Error starting recording. " + error;
 			recordingInProgress.value = false;
 			stopDurationTimer();
 		}
@@ -373,6 +371,7 @@
 
 		if (!pendingMp3Bytes.value) {
 			console.error('No audio data to save');
+			liveText.value = 'No audio data to save';
 			return;
 		}
 
@@ -384,8 +383,11 @@
 		if (isWeb()) {
 			filePath = await saveMp3ToOPFS(pendingMp3Bytes.value, filename);
 			console.log('Saved to OPFS:', filePath);
+		} else if (isAndroid()) {
+			filePath = await saveMp3ToAndroid(pendingMp3Bytes.value, filename);
+			console.log('Saved to Android:', filePath);
 		} else {
-			console.log('Native file storage: Coming soon');
+			console.log('iOS file storage: To be added');
 		}
 
 		const recordToSave: Omit<Recording, 'id'> = {
@@ -407,6 +409,7 @@
 			// Optional: show toast or navigate
 		} catch (err) {
 			console.error('Failed to save recording:', err);
+			liveText.value = 'Failed to save recording:' +err;
 			// Optional: show error toast
 		}
 
