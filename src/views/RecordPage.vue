@@ -53,6 +53,38 @@
 
 				</div>
 			</section>
+
+			<ion-modal :is-open="showSaveModal" @didDismiss="showSaveModal = false">
+				<ion-header>
+					<ion-toolbar>
+						<ion-title>Save Recording</ion-title>
+						<ion-buttons slot="end">
+							<ion-button @click="showSaveModal = false">Close</ion-button>
+						</ion-buttons>
+					</ion-toolbar>
+				</ion-header>
+				<ion-content class="ion-padding">
+					<ion-item>
+						<ion-label position="stacked">Title <span style="color: red;">*</span></ion-label>
+						<ion-input 
+							v-model="saveTitle" 
+							placeholder="Enter a title for this recording"
+							@ionInput="sanitizeTitle"
+							clear-input>
+						</ion-input>
+					</ion-item>
+
+					<!-- Optional: show duration for context -->
+					<div class="ion-padding-top ion-text-center">
+						<p>Duration: {{ durationDisplay }}</p>
+					</div>
+
+					<div class="ion-padding-top" style="display: flex; gap: 10px; justify-content: center;">
+						<ion-button fill="outline" @click="cancelSave()">Cancel</ion-button>
+						<ion-button :disabled="!saveTitle.trim()" @click="confirmSave()">Confirm</ion-button>
+					</div>
+				</ion-content>
+			</ion-modal>
 		</ion-content>
 	</ion-page>
 </template>
@@ -61,6 +93,8 @@
 	import { useDatabase } from '@/database/useDatabase';
 	const { addRecord } = useDatabase();
 	import { convertToMp3 } from '@/utils/audioConverter';
+	import { saveMp3ToOPFS } from '@/utils/fileStorage';
+	import { usePlatform } from '@/database/usePlatform';
 
 	import { Mic, Pause, Square } from "lucide-vue-next";
 	import { VBtn } from 'vuetify/components/VBtn';
@@ -74,17 +108,31 @@
 		IonButtons,
 	} from "@ionic/vue";
 
+	import {
+		IonModal,
+		IonButton,
+		IonItem,
+		IonLabel,
+		IonInput,
+	} from '@ionic/vue';
+
 	import { VoiceRecorder, RecordingData } from 'capacitor-voice-recorder';
 
 	import { Recording } from "@/interfaces/recording";
 	import { useRouter } from "vue-router";
 	import { onUnmounted, ref } from "vue";
+	const { isWeb } = usePlatform();
 
 	let recordingData = ref<RecordingData | null>(null);
 
 	let recordingInProgress = ref<boolean>(false);
 	let recordingComplete = ref<boolean>(false);
 	let recordingPaused = ref<boolean>(false);
+
+	const showSaveModal = ref(false);          // Controls modal visibility
+	const pendingMp3Bytes = ref<Uint8Array | null>(null);  // Holds MP3 until confirmed
+	const pendingDuration = ref<number>(0);    // Holds duration until confirmed
+	const saveTitle = ref<string>('');         // User-entered title
 
 	// Replace: let currentDate = ref(new Date());
 	// With these duration variables:
@@ -93,6 +141,7 @@
 	let recordingStartTime = ref<number>(0);
 	let totalPausedTime = ref<number>(0);
 	let pauseStartTime = ref<number>(0);
+
 
 	const router = useRouter();
 	let liveText = ref(``);
@@ -108,6 +157,14 @@
 
 		return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 	};
+
+	const sanitizeTitle = (event: any) => {
+  const input = event.target.value;
+  // Remove all non-alphanumeric characters (keep letters, numbers, spaces)
+  const sanitized = input.replace(/[^a-zA-Z0-9\s]/g, '');
+  saveTitle.value = sanitized;
+  event.target.value = sanitized;
+};
 
 	// Pause function - ONLY pauses (doesn't resume)
 	const pause = async () => {
@@ -143,18 +200,14 @@
 
 	// Stop recording
 	const stop = async () => {
-		console.log("Stop button clicked.");
 
 		if (!recordingInProgress.value) {
-			console.log("Not recording, can't stop.");
+			console.warn("Not recording, can't stop.");
 			return;
 		}
 
 		try {
-			console.log("Stopping recording...");
-
 			if (recordingPaused.value) {
-				console.log("Resuming from paused state before stopping...");
 				await VoiceRecorder.resumeRecording();
 
 				const finalPauseDuration = Date.now() - pauseStartTime.value;
@@ -166,12 +219,8 @@
 			// Stop recording
 			const data: RecordingData = await VoiceRecorder.stopRecording();
 
-			// Update state
 			recordingData.value = data;
-			console.log('=== RECORDING DATA ===');
-			console.log('MIME Type:', data.value.mimeType);
-			console.log('Duration:', data.value.msDuration, 'ms');
-			console.log('======================');
+
 
 			// Convert to MP3
 			console.log('Converting to MP3...');
@@ -180,9 +229,6 @@
 				data.value.recordDataBase64!,
 				data.value.mimeType
 			);
-			console.log('MP3 conversion complete. Size:', mp3Bytes.length, 'bytes');
-
-
 
 			recordingComplete.value = true;
 			recordingPaused.value = false;
@@ -194,29 +240,11 @@
 			recordingDuration.value = finalDuration;
 			durationDisplay.value = formatDuration(finalDuration);
 
-			// Save to database
-			console.log('Saving to database...');
-			const timestamp = new Date().toISOString();
-			const recordingToSave: Omit<Recording, 'id'> = {
-				title: `Recording ${timestamp}`,
-				path: '', // We'll handle OPFS file path next
-				cover: new Uint8Array(), // Empty for now
-				audio: mp3Bytes, // Our MP3 bytes
-				date: timestamp,
-				duration: finalDuration,
-				liveTranscription: '',
-				postTranscription: '',
-				notes: ''
-			};
-
-
-			const savedRecord:any = await addRecord(recordingToSave);
-			//@ts-ignore
-			console.log('Saved to database with ID:', savedRecord);
+			pendingMp3Bytes.value = mp3Bytes;
+			pendingDuration.value = finalDuration;
+			showSaveModal.value = true;
 
 			liveText.value = "Recording saved!";
-
-			console.log("Recording stopped. Duration:", finalDuration, "ms");
 
 		} catch (error) {
 			console.error("Error stopping recording:", error);
@@ -327,6 +355,66 @@
 				durationDisplay.value = formatDuration(elapsed);
 			}
 		}, 1000);
+	};
+
+	const cancelSave = () => {
+		// Discard the recording
+		pendingMp3Bytes.value = null;
+		pendingDuration.value = 0;
+		saveTitle.value = '';
+		showSaveModal.value = false;
+	};
+
+	const confirmSave = async () => {
+		if (!saveTitle.value.trim()) {
+			// Should not reach here because button is disabled, but safety
+			return;
+		}
+
+		if (!pendingMp3Bytes.value) {
+			console.error('No audio data to save');
+			return;
+		}
+
+		const filename = saveTitle.value.trim().replace(/\s+/g, '_');
+		const timestamp = new Date().toISOString();
+		let filePath = '';
+
+		// Save to file system based on platform
+		if (isWeb()) {
+			filePath = await saveMp3ToOPFS(pendingMp3Bytes.value, filename);
+			console.log('Saved to OPFS:', filePath);
+		} else {
+			console.log('Native file storage: Coming soon');
+		}
+
+		const recordToSave: Omit<Recording, 'id'> = {
+			title: saveTitle.value.trim(),
+			path: filePath,
+			cover: new Uint8Array(),
+			audio: pendingMp3Bytes.value,
+			date: timestamp,
+			duration: pendingDuration.value,
+			liveTranscription: '',
+			postTranscription: '',
+			notes: ''
+		};
+
+		try {
+			//TODO FIX TYPE
+			const savedRecord: any = await addRecord(recordToSave);
+			console.log('Saved to database with ID:', savedRecord.id);
+			// Optional: show toast or navigate
+		} catch (err) {
+			console.error('Failed to save recording:', err);
+			// Optional: show error toast
+		}
+
+		// Reset everything
+		pendingMp3Bytes.value = null;
+		pendingDuration.value = 0;
+		saveTitle.value = '';
+		showSaveModal.value = false;
 	};
 
 	// Clean up
