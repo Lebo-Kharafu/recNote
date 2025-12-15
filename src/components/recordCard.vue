@@ -1,6 +1,5 @@
 <template>
 	<ion-card>
-		<!-- Conditional rendering for the image if imageSrc is provided -->
 		<ion-card-header v-if="imageSrc" class="card-header">
 			<ion-img :src="imageSrc" :alt="imageAlt"></ion-img>
 		</ion-card-header>
@@ -12,41 +11,36 @@
 			</ion-item>
 			<ion-item>
 				<ion-card-title>Date:</ion-card-title>
-				<ion-card-subtitle>{{ date }}</ion-card-subtitle>
+				<ion-card-subtitle>{{ formattedDate }}</ion-card-subtitle>
 			</ion-item>
 			<ion-item>
 				<ion-card-title>Duration:</ion-card-title>
-				<ion-card-subtitle>{{ duration }}</ion-card-subtitle>
+				<ion-card-subtitle>{{ formattedDuration }}</ion-card-subtitle>
 			</ion-item>
 		</ion-card-content>
 	</ion-card>
 </template>
 
 <script setup lang="ts">
-	import { useRouter } from "vue-router";
-	import { IonCard, IonItem, IonCardTitle, IonCardSubtitle, IonImg } from "@ionic/vue";
+	import { computed } from 'vue';
+	import { IonCard, IonItem, IonCardTitle, IonCardSubtitle, IonImg, IonCardContent, IonCardHeader } from "@ionic/vue";
 	
-	// Define props including imageSrc and imageAlt
 	const props = defineProps({
 		title: {
 			type: String,
 			required: true,
 		},
-		description: {
-			type: String,
-			default: '',
-		},
 		date: {
 			type: String,
-			default: '2025-00-00',
+			required: true,
 		},
 		duration: {
-			type: String,
-			default: '1hr-60min',
+			type: Number,
+			required: true,
 		},
 		imageSrc: {
 			type: String,
-			default: '',
+			default: undefined,
 		},
 		imageAlt: {
 			type: String,
@@ -54,10 +48,25 @@
 		}
 	});
 
-	const router = useRouter();
-	const navigate = (rout: string) => {
-		router.push("/" + `${rout}`);
-	};
+	const formattedDate = computed(() => {
+		const d = new Date(props.date);
+		return d.toLocaleDateString();
+	});
+
+	const formattedDuration = computed(() => {
+		const totalSeconds = Math.floor(props.duration / 1000);
+		const hours = Math.floor(totalSeconds / 3600);
+		const minutes = Math.floor((totalSeconds % 3600) / 60);
+		const seconds = totalSeconds % 60;
+
+		if (hours > 0) {
+			return `${hours}h ${minutes}m ${seconds}s`;
+		} else if (minutes > 0) {
+			return `${minutes}m ${seconds}s`;
+		} else {
+			return `${seconds}s`;
+		}
+	});
 </script>
 
 <style scoped>
@@ -68,7 +77,7 @@
 
 	.card-header {
 		flex: 1;
-        text-align: center;
+		text-align: center;
 	}
 
 	.card-header ion-img {
