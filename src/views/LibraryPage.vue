@@ -17,7 +17,8 @@
 
 		<ion-content :fullscreen="true">
 			<section id="container">
-				<recordCard v-for="recording in recordings" :key="recording.id" :title="recording.title"
+				<recordCard v-for="recording in recordings" :id="recording.id"
+					:key="recording.id" :title="recording.title"
 					:date="recording.date" :duration="recording.duration"
 					:image-src="recording.cover ? getCoverUrl(recording.cover) : undefined"
 					image-alt="Recording cover" />

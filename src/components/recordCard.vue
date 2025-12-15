@@ -1,5 +1,5 @@
 <template>
-	<ion-card>
+	<ion-card @click="handleClick" class="clickable-card">
 		<ion-card-header v-if="imageSrc" class="card-header">
 			<ion-img :src="imageSrc" :alt="imageAlt"></ion-img>
 		</ion-card-header>
@@ -24,8 +24,15 @@
 <script setup lang="ts">
 	import { computed } from 'vue';
 	import { IonCard, IonItem, IonCardTitle, IonCardSubtitle, IonImg, IonCardContent, IonCardHeader } from "@ionic/vue";
-	
+	import { useRouter } from 'vue-router';
+
+	const router = useRouter();
+
 	const props = defineProps({
+		id: {
+			type: Number,
+			required: true,
+		},
 		title: {
 			type: String,
 			required: true,
@@ -67,12 +74,30 @@
 			return `${seconds}s`;
 		}
 	});
+
+	const handleClick = () => {
+		router.push(`/player/${props.id}`);
+	};
 </script>
 
 <style scoped>
 	ion-card {
 		display: flex;
 		flex-direction: row;
+	}
+
+	.clickable-card {
+		cursor: pointer;
+		transition: transform 0.2s, box-shadow 0.2s;
+	}
+
+	.clickable-card:hover {
+		transform: scale(1.02);
+		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+	}
+
+	.clickable-card:active {
+		transform: scale(0.98);
 	}
 
 	.card-header {

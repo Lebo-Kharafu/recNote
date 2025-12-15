@@ -4,8 +4,8 @@ export interface Recording {
   id: number;
   title: string;
   path: string;
-  cover: string | Uint8Array | Buffer | Blob;
-  audio: string | Uint8Array | Buffer | Blob; 
+  cover: string | Uint8Array | Blob;
+  audio: Uint8Array | Blob; 
   date: string;
   duration: number;
   liveTranscription: string;

@@ -20,3 +20,28 @@ export async function saveMp3ToOPFS(
   
   return `recordings/${filename}.mp3`;
 }
+
+/**
+ * Reads MP3 file from OPFS
+ * @param filePath - Path like "recordings/filename.mp3"
+ * @returns MP3 bytes
+ */
+export async function readMp3FromOPFS(filePath: string): Promise<Uint8Array> {
+  
+  const root = await navigator.storage.getDirectory();
+  
+  // Parse path (e.g., "recordings/filename.mp3")
+  const parts = filePath.split('/');
+  const dirName = parts[0];
+  const fileName = parts[1];
+  
+  // Get directory and file
+  const dir = await root.getDirectoryHandle(dirName);
+  const fileHandle = await dir.getFileHandle(fileName);
+  
+  // Read file
+  const file = await fileHandle.getFile();
+  const arrayBuffer = await file.arrayBuffer();
+  
+  return new Uint8Array(arrayBuffer);
+}

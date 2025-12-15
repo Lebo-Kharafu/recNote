@@ -25,7 +25,7 @@ const routes: Array<RouteRecordRaw> = [
     component: RecordPage,
   },
   {
-    path: "/player",
+    path: "/player/:id",
     name: "RecordPlayer",
     component: RecordPlayer,
   },
