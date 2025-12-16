@@ -274,7 +274,7 @@ const formatDatePretty = (iso: string) => {
             </ion-item>
             
             <ion-modal :is-open="isStartDateModalOpen" @didDismiss="isStartDateModalOpen = false">
-              <ion-content force-overscroll="false">
+              <ion-content :force-overscroll="false">
                 <ion-datetime 
                   v-model="formState.startDateTime"
                   presentation="date-time"
@@ -305,7 +305,7 @@ const formatDatePretty = (iso: string) => {
               </ion-item>
               
               <ion-modal :is-open="isEndTimeModalOpen" @didDismiss="isEndTimeModalOpen = false">
-                <ion-content force-overscroll="false">
+                <ion-content :force-overscroll="false">
                   <ion-datetime 
                     v-model="formState.endTime"
                     presentation="time"
