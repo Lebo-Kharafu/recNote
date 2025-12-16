@@ -26,8 +26,7 @@
                     </ion-card-header>
                 </ion-card>
 
-                <!-- <ion-card @click="navigate(`schedule`)"> -->
-                <ion-card id="click-trigger">
+                <ion-card @click="navigate(`schedule`)">
                     <!-- <img alt="Schedule Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
                     <ion-card-header>
                         <!-- <ListPlus  :size="100" /> -->
@@ -35,11 +34,6 @@
                         <ion-card-title>Schedule</ion-card-title>
                     </ion-card-header>
                 </ion-card>
-
-                <!-- Popover with trigger action -->
-                <ion-popover trigger="click-trigger" trigger-action="click">
-                    <ion-content class="ion-padding">Feature Coming Soon !!!</ion-content>
-                </ion-popover>
 
                 <ion-card @click="navigate(`upcoming`)">
                     <!-- <img alt="Upcoming Icon" src="https://ionicframework.com/docs/img/demos/card-media.png" /> -->
